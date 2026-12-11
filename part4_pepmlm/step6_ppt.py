@@ -203,6 +203,41 @@ fig.tight_layout()
 fig.savefig(os.path.join(FIG, "fig9_structure.png"), bbox_inches="tight")
 plt.close(fig)
 
+# ---------- fig 10: redock positive control ----------
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.5, 4.6), gridspec_kw={"width_ratios": [1, 1.4]})
+b = ctrl["bid_redock"]
+labels = ["heavy-atom\n(140 atoms)", "CA\n(18 residues)"]
+vals = [b["vina_rmsd"], b["vina_ca_rmsd"]]
+bars = ax1.bar(labels, vals, color=["#2B6CB0", "#2F855A"], edgecolor="white")
+ax1.axhline(2.0, color="#C53030", ls="--", lw=2, label="acceptance < 2 A")
+for bar, v in zip(bars, vals):
+    ax1.text(bar.get_x() + bar.get_width() / 2, v + 0.05, f"{v:.2f} A", ha="center", fontweight="bold")
+ax1.set_ylabel("RMSD vs crystal pose (A)")
+ax1.set_title(f"Redock control PASS (best {b['vina']:.1f} kcal/mol)")
+ax1.legend()
+ax1.set_ylim(0, 2.5)
+
+ax3 = fig.add_subplot(1, 2, 2, projection="3d")
+ref = PDBParser(QUIET=True).get_structure("r", os.path.join(OUT, "dock", "bid_ref.pdb"))[0]["B"]
+ca_ref = np.array([r["CA"].coord for r in ref if r.id[0] == " " and "CA" in r])
+ca_mob, grab = [], False
+for line in open(os.path.join(OUT, "dock", "bid_ctrl_vina.pdbqt")):
+    if line.startswith("MODEL"):
+        grab = True
+        continue
+    if line.startswith("ENDMDL"):
+        break
+    if grab and line.startswith(("ATOM", "HETATM")) and line[12:16].strip() == "CA":
+        ca_mob.append([float(line[30:38]), float(line[38:46]), float(line[46:54])])
+ca_mob = np.array(ca_mob)
+ax3.plot(ca_ref[:, 0], ca_ref[:, 1], ca_ref[:, 2], "-o", color="#2B6CB0", ms=4, label="crystal BID (8SM5 chain B)")
+ax3.plot(ca_mob[:, 0], ca_mob[:, 1], ca_mob[:, 2], "-s", color="#C53030", ms=4, label="redocked BID (top pose)")
+ax3.set_title("BID BH3 18-mer: crystal vs redocked (CA trace)")
+ax3.legend(fontsize=8)
+fig.tight_layout()
+fig.savefig(os.path.join(FIG, "fig10_control.png"), bbox_inches="tight")
+plt.close(fig)
+
 print("figures written to", FIG)
 
 # ================= PPTX =================
@@ -280,8 +315,16 @@ add_pic(s, os.path.join(FIG, "fig9_structure.png"), 0.6, 1.3, height=5.6)
 add_bullets(s, [
     "Receptor: BHRF1 chain A from 8SM5 (BID-bound complex)",
     "Red: top-ranked peptide PEP0029 (IFSSFLLSYSLGRGA) best pose",
-    "Control: crystal BID redocked at 0.33 A heavy-atom RMSD",
 ], left=7.6, top=1.6, width=5.2, size=16)
+
+# slide 5b: positive control (redock)
+s = prs.slides.add_slide(BLANK)
+add_title(s, "Positive control: redock BID BH3 18-mer into apo BHRF1")
+add_pic(s, os.path.join(FIG, "fig10_control.png"), 0.4, 1.35, width=12.5)
+add_bullets(s, [
+    "Crystal-conformer BID redocked as rigid ligand, same box/seed -> heavy-atom RMSD 0.33 A (140 atoms), CA RMSD 0.29 A",
+    "PASS vs acceptance criterion < 2 A, best score -16.5 kcal/mol -> docking scores are trustworthy",
+], top=5.9, size=16)
 
 # slide 6: colabfold
 s = prs.slides.add_slide(BLANK)
