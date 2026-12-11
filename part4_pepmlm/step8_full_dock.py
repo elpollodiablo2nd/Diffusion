@@ -64,7 +64,7 @@ def main():
     jobs = [(pid, lig, sc) for pid, lig in ligands.items() for sc in ("vina", "smina")]
     results = {}
     t1 = time.time()
-    with cf.ThreadPoolExecutor(max_workers=5) as ex:
+    with cf.ThreadPoolExecutor(max_workers=4) as ex:
         for i, (pid, sc, best) in enumerate(ex.map(job, jobs)):
             results.setdefault(pid, {})[sc] = best
             if i % 50 == 0:
