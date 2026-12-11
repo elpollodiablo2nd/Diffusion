@@ -321,10 +321,12 @@ add_bullets(s, [
 s = prs.slides.add_slide(BLANK)
 add_title(s, "Positive control: redock BID BH3 18-mer into apo BHRF1")
 add_pic(s, os.path.join(FIG, "fig10_control.png"), 0.4, 1.35, width=12.5)
+ctrl_cf = ctrl.get("colabfold_msa_control", {})
 add_bullets(s, [
     "Crystal-conformer BID redocked as rigid ligand, same box/seed -> heavy-atom RMSD 0.33 A (140 atoms), CA RMSD 0.29 A",
     "PASS vs acceptance criterion < 2 A, best score -16.5 kcal/mol -> docking scores are trustworthy",
-], top=5.9, size=16)
+    f"ColabFold+MSA on BHRF1:BID (paper settings: UniRef30+Env MSA, 3 recycles, model 2): pLDDT {ctrl_cf.get('plddt', 0):.1f}, ipTM {ctrl_cf.get('iptm_log', 0):.3f}, iPAE {ctrl_cf.get('interface_pae', 0):.1f} A -> HIT (known binder passes the validation step)",
+], top=5.9, size=15)
 
 # slide 6: colabfold
 s = prs.slides.add_slide(BLANK)

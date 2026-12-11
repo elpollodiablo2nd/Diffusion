@@ -80,6 +80,11 @@ def main():
                  f"- Smina scoring: best {bid.get('smina'):.2f} kcal/mol, heavy-atom RMSD {bid.get('smina_rmsd'):.2f} A ({bid.get('smina_n_atoms')} atoms), CA RMSD {bid.get('smina_ca_rmsd'):.2f} A\n")
     ok = bid.get("vina_rmsd", 99) < 2 and bid.get("smina_rmsd", 99) < 2
     lines.append(f"- Control {'PASSED' if ok else 'FAILED'} (requirement: heavy-atom RMSD < 2 A).\n")
+    cf_ctrl = ctrl.get("colabfold_msa_control")
+    if cf_ctrl:
+        lines.append("### ColabFold+MSA validation of the control complex (BHRF1:BID, paper settings: UniRef30+Env MSA, 3 recycles, model 2)\n")
+        lines.append(f"- mean pLDDT **{cf_ctrl['plddt']:.1f}**, ipTM **{cf_ctrl['iptm_log']}** (model) / {cf_ctrl['iptm_from_pae']:.3f} (from PAE), interface PAE **{cf_ctrl['interface_pae']:.1f} A**, pTM {cf_ctrl['ptm']:.3f}\n"
+                     f"- Hit criteria (ipTM>=0.8 & iPAE<10 & pLDDT>=70): **{'HIT' if cf_ctrl['hit'] else 'miss'}** — the known BID binder passes, validating the AF2-multimer evaluation step.\n")
     plip = {}
     plip_path = os.path.join(OUT, "plip.csv")
     if os.path.exists(plip_path):

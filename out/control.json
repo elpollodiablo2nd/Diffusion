@@ -23,5 +23,15 @@
     20.0,
     28.0
   ],
-  "docked_peptides": 40
+  "docked_peptides": 40,
+  "colabfold_msa_control": {
+    "fasta": "BHRF1(191aa):BID_BH3(18aa)",
+    "settings": "alphafold2_multimer_v3, MSA mmseqs2_uniref_env (ColabFold API), 3 recycles, model 2 only",
+    "plddt": 82.62354066985645,
+    "iptm_log": 0.947,
+    "iptm_from_pae": 0.9501852752995076,
+    "interface_pae": 7.562079697498545,
+    "ptm": 0.8,
+    "hit": true
+  }
 }

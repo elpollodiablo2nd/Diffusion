@@ -20,6 +20,11 @@ Crystal-conformer BID (8SM5 chain B) redocked as a rigid ligand; heavy-atom RMSD
 
 - Control PASSED (requirement: heavy-atom RMSD < 2 A).
 
+### ColabFold+MSA validation of the control complex (BHRF1:BID, paper settings: UniRef30+Env MSA, 3 recycles, model 2)
+
+- mean pLDDT **82.6**, ipTM **0.947** (model) / 0.950 (from PAE), interface PAE **7.6 A**, pTM 0.800
+- Hit criteria (ipTM>=0.8 & iPAE<10 & pLDDT>=70): **HIT** — the known BID binder passes, validating the AF2-multimer evaluation step.
+
 ## Top 20 peptides
 
 | rank | peptide_id | sequence | ppl | vina_best | smina_best | lightdock_best | plddt | iptm | interface_pae | contacts |
