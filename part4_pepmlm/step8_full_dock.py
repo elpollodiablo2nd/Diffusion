@@ -61,7 +61,7 @@ def main():
         s3.run_cmd(cmd)
         return pid, sc, best_from_log(log)
 
-    jobs = [(pid, lig, sc) for pid, lig in ligands.items() for sc in ("vina", "smina")]
+    jobs = [(pid, lig, sc) for pid, lig in ligands.items() for sc in ("vina",)]
     results = {}
     t1 = time.time()
     with cf.ThreadPoolExecutor(max_workers=4) as ex:
