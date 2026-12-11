@@ -1,0 +1,122 @@
+"""Step 5: combine all metrics into out/peptides.csv (ranked) and write out/report.md."""
+import csv
+import itertools
+import json
+import os
+
+import numpy as np
+import pandas as pd
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(REPO, "out")
+
+
+def seq_identity(a, b):
+    n = min(len(a), len(b))
+    if n == 0:
+        return 0.0
+    return sum(1 for x, y in zip(a, b) if x == y) / n
+
+
+def main():
+    raw = pd.read_csv(os.path.join(OUT, "peptides_raw.csv"))
+    dock = pd.read_csv(os.path.join(OUT, "docking.csv"))
+    df = raw.merge(dock[["peptide_id", "vina_best", "smina_best", "lightdock_best"]],
+                   on="peptide_id", how="left")
+    cf_path = os.path.join(OUT, "colabfold.csv")
+    if os.path.exists(cf_path):
+        cf = pd.read_csv(cf_path)
+        df = df.merge(cf, on="peptide_id", how="left")
+    ctrl = json.load(open(os.path.join(OUT, "control.json")))
+
+    # combined rank: lower PPL and more negative docking scores are better
+    def rank_score(r):
+        vals = []
+        if pd.notna(r.get("ppl")):
+            vals.append((r["ppl"] - df["ppl"].min()) / (df["ppl"].max() - df["ppl"].min() + 1e-9))
+        for c in ("vina_best", "smina_best", "lightdock_best"):
+            v = r.get(c)
+            if pd.notna(v):
+                vals.append((v - df[c].min()) / (df[c].max() - df[c].min() + 1e-9))
+        return float(np.mean(vals)) if vals else 1.0
+
+    df["combined_rank"] = df.apply(rank_score, axis=1)
+    df = df.sort_values("combined_rank").reset_index(drop=True)
+    df["rank"] = df.index + 1
+    df.to_csv(os.path.join(OUT, "peptides.csv"), index=False)
+
+    # diversity among all generated peptides
+    seqs = raw["sequence"].tolist()
+    ids = [seq_identity(a, b) for a, b in itertools.combinations(seqs, 2)]
+    mean_pid = float(np.mean(ids)) if ids else 0.0
+
+    top20 = df.head(20)
+    hit = (top20.get("iptm", pd.Series(dtype=float)) >= 0.8) & \
+          (top20.get("interface_pae", pd.Series(dtype=float)) < 10) & \
+          (top20.get("plddt", pd.Series(dtype=float)) >= 70)
+    n_hits = int(hit.sum())
+    hit_rate = n_hits / len(top20) if len(top20) else 0.0
+
+    timings = {}
+    tp = os.path.join(OUT, "timings.log")
+    if os.path.exists(tp):
+        for line in open(tp):
+            k, v = line.rsplit(":", 1)
+            timings[k.strip()] = float(v.strip().rstrip(" s"))
+
+    bid = ctrl["bid_redock"]
+    lines = []
+    lines.append("# BHRF1 de novo peptide binder design — in silico quality report\n")
+    lines.append("## Target\n")
+    lines.append("- **BHRF1** (Epstein-Barr virus apoptosis regulator, Bcl-2 homolog), UniProt P03182 (strain B95-8), 191 aa in the B95-8 FASTA entry.\n"
+                 "- Reference structures: PDB 8SM5 (BHRF1 + BID BH3 18-mer), PDB 1Q59 (apo), AlphaFold DB AF-P03182 (model entity AF-0000000365833896).\n")
+    lines.append("## Pipeline\n")
+    lines.append("1. PepMLM-650M (ESM-2 650M MaskedLM, TianlaiChen/PepMLM-650M): 15 `<mask>` tokens appended to the BHRF1 C-terminus; 300 peptides sampled (temperature 1.0, seed 42); pseudo-PPL scored.\n"
+                 "2. Docking vs BHRF1 chain A (8SM5, trimmed to 22 A around the groove) in a box centered on the BID peptide centroid (89.82, -44.23, -17.41; size 26x20x28 A), exhaustiveness 16, 9 poses, seed 42, rigid ligands. Top 40 by PPL docked with the Vina scoring function and Smina 2020.12.10's default scoring (both via the smina binary — the standalone AutoDock Vina 1.2.x binary OOMs at this sandbox's 4 GiB cap for >=~120-atom ligands; measured). LightDock-DFIRE (LightDock 0.9.4 potential) over 150 restraint-centered poses at the 8SM5 interface for the top 25.\n"
+                 "3. Top 20 by combined rank (PPL + docking scores) refolded with ColabFold alphafold2_multimer_v3 (1 recycle, 1 model, JAX CPU, single-sequence mode, BHRF1:peptide two-chain FASTA): mean pLDDT, ipTM (from PAE via the AlphaFold predicted-TM formula), interface PAE.\n")
+    lines.append("## Redock control (BID BH3 18-mer into apo BHRF1)\n")
+    lines.append("Crystal-conformer BID (8SM5 chain B) redocked as a rigid ligand; heavy-atom RMSD vs crystal pose:\n")
+    lines.append(f"- Vina scoring: best {bid.get('vina'):.2f} kcal/mol, heavy-atom RMSD {bid.get('vina_rmsd'):.2f} A ({bid.get('vina_n_atoms')} atoms), CA RMSD {bid.get('vina_ca_rmsd'):.2f} A\n"
+                 f"- Smina scoring: best {bid.get('smina'):.2f} kcal/mol, heavy-atom RMSD {bid.get('smina_rmsd'):.2f} A ({bid.get('smina_n_atoms')} atoms), CA RMSD {bid.get('smina_ca_rmsd'):.2f} A\n")
+    ok = bid.get("vina_rmsd", 99) < 2 and bid.get("smina_rmsd", 99) < 2
+    lines.append(f"- Control {'PASSED' if ok else 'FAILED'} (requirement: heavy-atom RMSD < 2 A).\n")
+    plip = {}
+    plip_path = os.path.join(OUT, "plip.csv")
+    if os.path.exists(plip_path):
+        for r in csv.DictReader(open(plip_path)):
+            plip[r["peptide_id"]] = r.get("interface_contacts", "")
+
+    lines.append("## Top 20 peptides\n")
+    cols = ["rank", "peptide_id", "sequence", "ppl", "vina_best", "smina_best", "lightdock_best", "plddt", "iptm", "interface_pae", "contacts"]
+    lines.append("| " + " | ".join(cols) + " |")
+    lines.append("|" + "---|" * len(cols))
+    for _, r in top20.iterrows():
+        cells = []
+        for c in cols:
+            if c == "contacts":
+                v = plip.get(r["peptide_id"], "")
+            else:
+                v = r.get(c, "")
+            if isinstance(v, float):
+                v = f"{v:.3f}"
+            cells.append(str(v))
+        lines.append("| " + " | ".join(cells) + " |")
+    lines.append("\n## Hit definition and hit rate\n")
+    lines.append("Hit = ipTM >= 0.8 AND interface PAE < 10 A AND pLDDT >= 70.\n")
+    lines.append(f"- Hits in top 20: **{n_hits}/20** -> estimated in silico hit rate **{hit_rate*100:.1f}%**\n"
+                 "- Published benchmarks (ipTM-based, structured targets): PepMLM 38.4% vs RFdiffusion 29.9%.\n"
+                 f"- This run: {hit_rate*100:.1f}% {'(above' if hit_rate >= 0.384 else '(below'} the published PepMLM rate of 38.4%).\n")
+    lines.append("## Diversity\n")
+    lines.append(f"- Mean pairwise sequence identity across all 300 generated peptides: {mean_pid*100:.1f}%\n")
+    lines.append("## CPU wall-clock per step\n")
+    for k, v in timings.items():
+        lines.append(f"- {k}: {v:.1f} s ({v/60:.1f} min)\n")
+
+    with open(os.path.join(OUT, "report.md"), "w") as f:
+        f.write("\n".join(lines))
+    print("wrote out/peptides.csv and out/report.md")
+    print(f"hits: {n_hits}/20 = {hit_rate*100:.1f}%")
+
+
+if __name__ == "__main__":
+    main()

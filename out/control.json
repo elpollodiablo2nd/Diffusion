@@ -1,0 +1,27 @@
+{
+  "bid_redock": {
+    "vina": -16.5,
+    "vina_rmsd": 0.3339024347272147,
+    "vina_n_atoms": 140,
+    "default": -12.0,
+    "default_rmsd": null,
+    "default_n_atoms": 0,
+    "smina_rmsd": 0.3339024347272147,
+    "smina_n_atoms": 140,
+    "smina": -16.5,
+    "note": "crystal BID BH3 18-mer (8SM5 chain B) redocked as rigid ligand into apo BHRF1",
+    "vina_ca_rmsd": 0.28809146564860977,
+    "smina_ca_rmsd": 0.28809146564860977
+  },
+  "box_center": [
+    89.82,
+    -44.23,
+    -17.41
+  ],
+  "box_size": [
+    26.0,
+    20.0,
+    28.0
+  ],
+  "docked_peptides": 40
+}

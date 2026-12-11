@@ -8,3 +8,7 @@ vendor/
 runs/
 .pytest_cache/
 *.egg-info/
+bin/
+out/dock/
+out/cf_fasta/
+out/cf_results/
