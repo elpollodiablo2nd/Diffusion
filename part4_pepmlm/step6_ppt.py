@@ -114,7 +114,7 @@ for a in axes:
     a.set_xticks(x[::3])
     a.set_xticklabels(top["peptide_id"][::3], rotation=45, ha="right", fontsize=8)
     a.set_xlabel("peptide (rank)")
-fig.suptitle("ColabFold AF2-multimer v3 validation of top 20 (1 recycle, 1 model, JAX CPU)")
+fig.suptitle("ColabFold AF2-multimer v3 validation of top 20 (UniRef30+Env MSA, 3 recycles, model 2, JAX CPU)")
 fig.tight_layout()
 fig.savefig(os.path.join(FIG, "fig5_colabfold.png"), bbox_inches="tight")
 plt.close(fig)
@@ -347,7 +347,7 @@ s = prs.slides.add_slide(BLANK)
 add_title(s, "Estimated in silico hit rate vs published benchmarks")
 add_pic(s, os.path.join(FIG, "fig7_hitrate.png"), 0.5, 1.4, height=5.4)
 add_bullets(s, [
-    "This run: 0/20 = 0.0% (CPU-only, single-sequence mode, 1 recycle)",
+    "This run: 0/20 = 0.0% (CPU + UniRef30+Env MSA, 3 recycles, model 2)",
     "Published ipTM-based benchmarks: PepMLM 38.4%, RFdiffusion 29.9%",
 ], left=7.2, top=2.0, width=5.6, size=16)
 

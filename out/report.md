@@ -9,7 +9,7 @@
 
 1. PepMLM-650M (ESM-2 650M MaskedLM, TianlaiChen/PepMLM-650M): 15 `<mask>` tokens appended to the BHRF1 C-terminus; 300 peptides sampled (temperature 1.0, seed 42); pseudo-PPL scored.
 2. Docking vs BHRF1 chain A (8SM5, trimmed to 22 A around the groove) in a box centered on the BID peptide centroid (89.82, -44.23, -17.41; size 26x20x28 A), exhaustiveness 16, 9 poses, seed 42, rigid ligands. Top 40 by PPL docked with the Vina scoring function and Smina 2020.12.10's default scoring (both via the smina binary — the standalone AutoDock Vina 1.2.x binary OOMs at this sandbox's 4 GiB cap for >=~120-atom ligands; measured). LightDock-DFIRE (LightDock 0.9.4 potential) over 150 restraint-centered poses at the 8SM5 interface for the top 25.
-3. Top 20 by combined rank (PPL + docking scores) refolded with ColabFold alphafold2_multimer_v3 (1 recycle, 1 model, JAX CPU, single-sequence mode, BHRF1:peptide two-chain FASTA): mean pLDDT, ipTM (from PAE via the AlphaFold predicted-TM formula), interface PAE.
+3. Top 20 by combined rank (PPL + docking scores) refolded with ColabFold alphafold2_multimer_v3 in paper settings (UniRef30+Env MSA via ColabFold API, 3 recycles, model 2 only, JAX CPU, BHRF1:peptide two-chain FASTA): mean pLDDT, ipTM, interface PAE. The BHRF1:BID positive control under the same settings scores pLDDT 82.6 / ipTM 0.947 / iPAE 7.6 A (HIT).
 
 ## Redock control (BID BH3 18-mer into apo BHRF1)
 
@@ -29,26 +29,26 @@ Crystal-conformer BID (8SM5 chain B) redocked as a rigid ligand; heavy-atom RMSD
 
 | rank | peptide_id | sequence | ppl | vina_best | smina_best | lightdock_best | plddt | iptm | interface_pae | contacts |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | PEP0239 | GRISSLLLWLWLILF | 38.025 | -11.100 | -11.100 | -1120.531 | 44.778 | 0.123 | 20.741 | 0 |
-| 2 | PEP0029 | IFSSFLLSYSLGRGA | 50.999 | -11.600 | -11.600 | nan | 42.089 | 0.100 | 21.994 | 0 |
-| 3 | PEP0094 | GGVYSNLGLLIRIIL | 52.133 | -11.500 | -11.500 | nan | 42.477 | 0.097 | 21.623 | 0 |
-| 4 | PEP0262 | LWVGSILARLRYISV | 50.533 | -11.400 | -11.400 | nan | 42.674 | 0.089 | 21.613 | 0 |
-| 5 | PEP0225 | NSSWWYLLRFMDGQL | 48.443 | -11.000 | -11.000 | nan | 45.393 | 0.106 | 21.064 | 0 |
-| 6 | PEP0008 | PQSFELLLFFLPISL | 43.250 | -10.100 | -10.100 | -1205.835 | 44.434 | 0.126 | 21.257 | 0 |
-| 7 | PEP0234 | FRQQWYGRFFLRIWI | 48.236 | -10.800 | -10.800 | nan | 41.842 | 0.107 | 21.600 | 0 |
-| 8 | PEP0176 | VRAQRTYQFDGESSA | 50.877 | -10.900 | -10.900 | nan | 54.242 | 0.093 | 22.040 | 0 |
-| 9 | PEP0177 | WSIQDGLLFLLLVRR | 33.562 | -9.900 | -9.900 | -1032.518 | 41.583 | 0.113 | 20.906 | 2 |
-| 10 | PEP0205 | WFVQYLLMFRLRRIW | 49.323 | -10.100 | -10.100 | nan | 42.242 | 0.095 | 22.218 | 0 |
-| 11 | PEP0081 | SGRSGGLSAFLIVEV | 49.648 | -9.900 | -9.900 | nan | 43.627 | 0.104 | 21.713 | 0 |
-| 12 | PEP0182 | PGVGLLLVVQLDAIK | 47.722 | -9.700 | -9.700 | nan | 43.820 | 0.111 | 21.130 | 0 |
-| 13 | PEP0078 | IDRVRNNIPFELINF | 50.828 | nan | nan | nan | 51.470 | 0.096 | 21.956 |  |
-| 14 | PEP0067 | WRRDLLLVGFPNYIR | 45.443 | -10.400 | -10.400 | -846.324 | 46.924 | 0.095 | 21.797 | 0 |
-| 15 | PEP0050 | LIPPDSLVIFPIKLN | 46.138 | -10.600 | -10.600 | -803.545 | 48.681 | 0.097 | 21.412 | 0 |
-| 16 | PEP0206 | ITEEGSRDSLGAAFF | 52.287 | nan | nan | nan | 52.514 | 0.094 | 21.721 |  |
-| 17 | PEP0265 | IRFFDPSVLRLRPIL | 48.414 | -9.000 | -9.000 | nan | 48.950 | 0.096 | 21.464 | 0 |
-| 18 | PEP0124 | QSQYYTAASSLRTIL | 53.378 | nan | nan | nan | 48.779 | 0.106 | 20.883 |  |
-| 19 | PEP0056 | GQISSLLVRLKMAWM | 53.471 | nan | nan | nan | 43.768 | 0.094 | 21.217 |  |
-| 20 | PEP0150 | FPDDQTLRGLNLEIG | 53.681 | nan | nan | nan | 53.162 | 0.071 | 22.782 |  |
+| 1 | PEP0239 | GRISSLLLWLWLILF | 38.025 | -11.100 | -11.100 | -1120.531 | 71.795 | 0.280 | 19.535 | 0 |
+| 2 | PEP0029 | IFSSFLLSYSLGRGA | 50.999 | -11.600 | -11.600 | nan | 38.906 | 0.110 | 24.584 | 0 |
+| 3 | PEP0094 | GGVYSNLGLLIRIIL | 52.133 | -11.500 | -11.500 | nan | 71.168 | 0.390 | 17.192 | 0 |
+| 4 | PEP0262 | LWVGSILARLRYISV | 50.533 | -11.400 | -11.400 | nan | 63.652 | 0.380 | 18.522 | 0 |
+| 5 | PEP0225 | NSSWWYLLRFMDGQL | 48.443 | -11.000 | -11.000 | nan | 64.589 | 0.350 | 17.967 | 0 |
+| 6 | PEP0008 | PQSFELLLFFLPISL | 43.250 | -10.100 | -10.100 | -1205.835 | 73.125 | 0.420 | 17.240 | 0 |
+| 7 | PEP0234 | FRQQWYGRFFLRIWI | 48.236 | -10.800 | -10.800 | nan | 39.217 | 0.130 | 23.529 | 0 |
+| 8 | PEP0176 | VRAQRTYQFDGESSA | 50.877 | -10.900 | -10.900 | nan | 38.486 | 0.080 | 26.197 | 0 |
+| 9 | PEP0177 | WSIQDGLLFLLLVRR | 33.562 | -9.900 | -9.900 | -1032.518 | 64.866 | 0.380 | 18.611 | 2 |
+| 10 | PEP0205 | WFVQYLLMFRLRRIW | 49.323 | -10.100 | -10.100 | nan | 64.041 | 0.280 | 20.917 | 0 |
+| 11 | PEP0081 | SGRSGGLSAFLIVEV | 49.648 | -9.900 | -9.900 | nan | 72.526 | 0.410 | 17.494 | 0 |
+| 12 | PEP0182 | PGVGLLLVVQLDAIK | 47.722 | -9.700 | -9.700 | nan | 39.541 | 0.160 | 22.404 | 0 |
+| 13 | PEP0078 | IDRVRNNIPFELINF | 50.828 | nan | nan | nan | 38.721 | 0.120 | 24.523 |  |
+| 14 | PEP0067 | WRRDLLLVGFPNYIR | 45.443 | -10.400 | -10.400 | -846.324 | 39.367 | 0.140 | 23.929 | 0 |
+| 15 | PEP0050 | LIPPDSLVIFPIKLN | 46.138 | -10.600 | -10.600 | -803.545 | 69.439 | 0.390 | 18.377 | 0 |
+| 16 | PEP0206 | ITEEGSRDSLGAAFF | 52.287 | nan | nan | nan | 72.708 | 0.360 | 17.914 |  |
+| 17 | PEP0265 | IRFFDPSVLRLRPIL | 48.414 | -9.000 | -9.000 | nan | 38.541 | 0.130 | 24.247 | 0 |
+| 18 | PEP0124 | QSQYYTAASSLRTIL | 53.378 | nan | nan | nan | 61.118 | 0.210 | 21.235 |  |
+| 19 | PEP0056 | GQISSLLVRLKMAWM | 53.471 | nan | nan | nan | 40.520 | 0.130 | 22.644 |  |
+| 20 | PEP0150 | FPDDQTLRGLNLEIG | 53.681 | nan | nan | nan | 64.012 | 0.190 | 21.913 |  |
 
 ## Hit definition and hit rate
 
@@ -80,4 +80,6 @@ Hit = ipTM >= 0.8 AND interface PAE < 10 A AND pLDDT >= 70.
 
 - step3_total: 5389.0 s (89.8 min)
 
-- step4_colabfold: 3419.1 s (57.0 min)
+- step4_colabfold: 2957.1 s (49.3 min)
+
+- step4_colabfold_msa_top20: 2957.1 s (49.3 min)

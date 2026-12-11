@@ -8,3 +8,5 @@ step3_lightdock: 15.4 s
 step3_total: 5389.0 s
 step4_colabfold: 4527.4 s
 step4_colabfold: 3419.1 s
+step4_colabfold: 2957.1 s
+step4_colabfold_msa_top20: 2957.1 s

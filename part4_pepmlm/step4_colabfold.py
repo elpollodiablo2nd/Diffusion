@@ -51,16 +51,19 @@ def iptm_from_pae(pae, chain_lens):
 def parse_metrics(outdir, prefix, n_rec):
     import numpy as np
     plddt = iptm = ipae = None
+    iptm_model = None
     for s in glob.glob(os.path.join(outdir, prefix + "*scores_rank_001*.json")):
         d = json.load(open(s))
         if "plddt" in d:
             plddt = float(np.mean(d["plddt"]))
+        if "iptm" in d:
+            iptm_model = float(d["iptm"])
         if "pae" in d and np.array(d["pae"]).shape[0] > n_rec:
             pae = np.array(d["pae"])
             L = pae.shape[0]
             n_lig = L - n_rec
             ipae = float((pae[:n_rec, n_rec:].mean() + pae[n_rec:, :n_rec].mean()) / 2)
-            iptm = iptm_from_pae(pae, [n_rec, n_lig])
+            iptm = iptm_model if iptm_model is not None else iptm_from_pae(pae, [n_rec, n_lig])
         break
     return plddt, iptm, ipae
 
@@ -108,8 +111,8 @@ def main():
         os.makedirs(outdir, exist_ok=True)
         r = subprocess.run(
             [os.path.join(VENV_BIN, "colabfold_batch"), fasta, outdir,
-             "--model-type", "alphafold2_multimer_v3", "--num-recycle", "1",
-             "--num-models", "1", "--model-order", "1", "--compile-mode", "fast"],
+             "--model-type", "alphafold2_multimer_v3", "--num-recycle", "3",
+             "--num-models", "1", "--model-order", "2", "--compile-mode", "fast"],
             capture_output=True, text=True,
         )
         if r.returncode != 0:
