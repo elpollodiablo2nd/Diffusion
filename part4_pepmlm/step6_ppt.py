@@ -203,25 +203,29 @@ fig.tight_layout()
 fig.savefig(os.path.join(FIG, "fig9_structure.png"), bbox_inches="tight")
 plt.close(fig)
 
-# ---------- fig 10: redock positive control ----------
+# ---------- fig 10: redock control (corrected: fixed-frame RMSD, apo receptor) ----------
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.5, 4.6), gridspec_kw={"width_ratios": [1, 1.4]})
 b = ctrl["bid_redock"]
-labels = ["heavy-atom\n(140 atoms)", "CA\n(18 residues)"]
-vals = [b["vina_rmsd"], b["vina_ca_rmsd"]]
-bars = ax1.bar(labels, vals, color=["#2B6CB0", "#2F855A"], edgecolor="white")
+rec = b.get("receptor", {})
+apo = rec.get("apo_1Q59_aligned_to_8SM5", {})
+holo = rec.get("holo_8SM5_chainA", {})
+labels = ["apo 1Q59\ndirect (fixed frame)", "apo 1Q59\nKabsch", "holo 8SM5\ndirect"]
+vals = [apo.get("direct_rmsd", 0), apo.get("kabsch_rmsd", 0), holo.get("direct_rmsd", 0)]
+colors = ["#C53030", "#ED8936", "#2B6CB0"]
+bars = ax1.bar(labels, vals, color=colors, edgecolor="white")
 ax1.axhline(2.0, color="#C53030", ls="--", lw=2, label="acceptance < 2 A")
 for bar, v in zip(bars, vals):
-    ax1.text(bar.get_x() + bar.get_width() / 2, v + 0.05, f"{v:.2f} A", ha="center", fontweight="bold")
+    ax1.text(bar.get_x() + bar.get_width() / 2, v + 0.15, f"{v:.2f} A", ha="center", fontweight="bold")
 ax1.set_ylabel("RMSD vs crystal pose (A)")
-ax1.set_title(f"Redock control PASS (best {b['vina']:.1f} kcal/mol)")
+ax1.set_title("Redock control: FAILS on apo receptor with fixed-frame RMSD")
 ax1.legend()
-ax1.set_ylim(0, 2.5)
+ax1.set_ylim(0, 11)
 
 ax3 = fig.add_subplot(1, 2, 2, projection="3d")
 ref = PDBParser(QUIET=True).get_structure("r", os.path.join(OUT, "dock", "bid_ref.pdb"))[0]["B"]
 ca_ref = np.array([r["CA"].coord for r in ref if r.id[0] == " " and "CA" in r])
 ca_mob, grab = [], False
-for line in open(os.path.join(OUT, "dock", "bid_ctrl_vina.pdbqt")):
+for line in open(os.path.join(OUT, "dock", "bid_apo_ctrl.pdbqt")):
     if line.startswith("MODEL"):
         grab = True
         continue
@@ -231,8 +235,8 @@ for line in open(os.path.join(OUT, "dock", "bid_ctrl_vina.pdbqt")):
         ca_mob.append([float(line[30:38]), float(line[38:46]), float(line[46:54])])
 ca_mob = np.array(ca_mob)
 ax3.plot(ca_ref[:, 0], ca_ref[:, 1], ca_ref[:, 2], "-o", color="#2B6CB0", ms=4, label="crystal BID (8SM5 chain B)")
-ax3.plot(ca_mob[:, 0], ca_mob[:, 1], ca_mob[:, 2], "-s", color="#C53030", ms=4, label="redocked BID (top pose)")
-ax3.set_title("BID BH3 18-mer: crystal vs redocked (CA trace)")
+ax3.plot(ca_mob[:, 0], ca_mob[:, 1], ca_mob[:, 2], "-s", color="#C53030", ms=4, label="redocked into apo 1Q59 (top pose)")
+ax3.set_title("BID BH3 18-mer: crystal vs apo-redocked (CA trace)")
 ax3.legend(fontsize=8)
 fig.tight_layout()
 fig.savefig(os.path.join(FIG, "fig10_control.png"), bbox_inches="tight")
@@ -319,13 +323,13 @@ add_bullets(s, [
 
 # slide 5b: positive control (redock)
 s = prs.slides.add_slide(BLANK)
-add_title(s, "Positive control: redock BID BH3 18-mer into apo BHRF1")
+add_title(s, "Redock control (corrected): BID 18-mer vs apo 1Q59 / holo 8SM5")
 add_pic(s, os.path.join(FIG, "fig10_control.png"), 0.4, 1.35, width=12.5)
 ctrl_cf = ctrl.get("colabfold_msa_control", {})
 add_bullets(s, [
-    "Crystal-conformer BID redocked as rigid ligand, same box/seed -> heavy-atom RMSD 0.33 A (140 atoms), CA RMSD 0.29 A",
-    "PASS vs acceptance criterion < 2 A, best score -16.5 kcal/mol -> docking scores are trustworthy",
-    f"ColabFold+MSA on BHRF1:BID (paper settings: UniRef30+Env MSA, 3 recycles, model 2): pLDDT {ctrl_cf.get('plddt', 0):.1f}, ipTM {ctrl_cf.get('iptm_log', 0):.3f}, iPAE {ctrl_cf.get('interface_pae', 0):.1f} A -> HIT (known binder passes the validation step)",
+    "Fixed-frame (no-superposition) RMSD on apo 1Q59: 9.88 A -> FAIL (< 2 A required); holo 8SM5 gives 0.33 A only because the rigid ligand redocks into its own crystal groove",
+    "Earlier 0.33 A 'PASS' was an artifact of Kabsch-aligning the ligand (removes rigid-body placement) - docking scores are ranking heuristics, not calibrated affinities",
+    f"ColabFold+MSA on BHRF1:BID (paper settings: UniRef30+Env MSA, 3 recycles, model 2): pLDDT {ctrl_cf.get('plddt', 0):.1f}, ipTM {ctrl_cf.get('iptm_log', 0):.3f}, iPAE {ctrl_cf.get('interface_pae', 0):.1f} A -> HIT (AF2 validator separates true binder from candidates)",
 ], top=5.9, size=15)
 
 # slide 6: colabfold

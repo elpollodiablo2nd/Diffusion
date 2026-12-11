@@ -11,7 +11,24 @@
     "smina": -16.5,
     "note": "crystal BID BH3 18-mer (8SM5 chain B) redocked as rigid ligand into apo BHRF1",
     "vina_ca_rmsd": 0.28809146564860977,
-    "smina_ca_rmsd": 0.28809146564860977
+    "smina_ca_rmsd": 0.28809146564860977,
+    "receptor": {
+      "holo_8SM5_chainA": {
+        "best_score": -16.5,
+        "direct_rmsd": 0.33,
+        "kabsch_rmsd": 0.33,
+        "note": "trivial: same holo groove; rigid ligand"
+      },
+      "apo_1Q59_aligned_to_8SM5": {
+        "best_score": 26.4,
+        "direct_rmsd": 9.88,
+        "kabsch_rmsd": 6.17,
+        "n_atoms": 140,
+        "note": "prompt-correct control: apo receptor superposed onto 8SM5 frame (CA 4.28 A), fixed-frame direct RMSD"
+      }
+    },
+    "verdict": "FAIL on apo 1Q59 with fixed-frame RMSD (9.88 A > 2 A); the earlier 0.33 A PASS was an artifact of Kabsch-aligning the ligand (removes rigid-body placement) and docking into the holo 8SM5 receptor",
+    "metric_note": "heavy_atom_rmsd now supports superpose=False (direct fixed-frame RMSD)"
   },
   "box_center": [
     89.82,

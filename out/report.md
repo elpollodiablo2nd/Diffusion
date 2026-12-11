@@ -11,14 +11,14 @@
 2. Docking vs BHRF1 chain A (8SM5, trimmed to 22 A around the groove) in a box centered on the BID peptide centroid (89.82, -44.23, -17.41; size 26x20x28 A), exhaustiveness 16, 9 poses, seed 42, rigid ligands. Top 40 by PPL docked with the Vina scoring function and Smina 2020.12.10's default scoring (both via the smina binary — the standalone AutoDock Vina 1.2.x binary OOMs at this sandbox's 4 GiB cap for >=~120-atom ligands; measured). LightDock-DFIRE (LightDock 0.9.4 potential) over 150 restraint-centered poses at the 8SM5 interface for the top 25.
 3. Top 20 by combined rank (PPL + docking scores) refolded with ColabFold alphafold2_multimer_v3 in paper settings (UniRef30+Env MSA via ColabFold API, 3 recycles, model 2 only, JAX CPU, BHRF1:peptide two-chain FASTA): mean pLDDT, ipTM, interface PAE. The BHRF1:BID positive control under the same settings scores pLDDT 82.6 / ipTM 0.947 / iPAE 7.6 A (HIT).
 
-## Redock control (BID BH3 18-mer into apo BHRF1)
+## Redock control (BID BH3 18-mer)
 
-Crystal-conformer BID (8SM5 chain B) redocked as a rigid ligand; heavy-atom RMSD vs crystal pose:
+Crystal-conformer BID (8SM5 chain B) redocked as a rigid ligand, exhaustiveness 16 / 9 poses / seed 42.
 
-- Vina scoring: best -16.50 kcal/mol, heavy-atom RMSD 0.33 A (140 atoms), CA RMSD 0.29 A
-- Smina scoring: best -16.50 kcal/mol, heavy-atom RMSD 0.33 A (140 atoms), CA RMSD 0.29 A
+- **Apo receptor (1Q59, superposed onto the 8SM5 frame, receptor CA RMSD 4.28 A) — the prompt-correct control:** best 26.4 kcal/mol, **fixed-frame (no-superposition) heavy-atom RMSD 9.88 A** (140 atoms), Kabsch RMSD 6.17 A
+- Holo receptor (8SM5 chain A, as originally run): best -16.5 kcal/mol, direct = Kabsch RMSD 0.33 A (trivially small: rigid ligand redocked into the same groove it was crystallized in)
 
-- Control PASSED (requirement: heavy-atom RMSD < 2 A).
+- Verdict: control **FAILS** the < 2 A requirement on the apo receptor with the fixed-frame metric (9.88 A). The earlier 0.33 A 'PASS' was an artifact: Kabsch-aligning the ligand removes its rigid-body placement, and the holo receptor trivially re-accepts the pose. Docking scores below should therefore be treated as ranking heuristics, not calibrated affinities.
 
 ### ColabFold+MSA validation of the control complex (BHRF1:BID, paper settings: UniRef30+Env MSA, 3 recycles, model 2)
 

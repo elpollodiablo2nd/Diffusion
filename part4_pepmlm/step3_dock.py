@@ -153,8 +153,14 @@ def dock_one(args):
     return pid, scoring, best, r.returncode
 
 
-def heavy_atom_rmsd(ref_pdb, mob_pdb, ref_chain="B", mob_chain="A"):
-    """Heavy-atom RMSD; residues matched by order (resseq numbering may differ)."""
+def heavy_atom_rmsd(ref_pdb, mob_pdb, ref_chain="B", mob_chain="A", superpose=True):
+    """Heavy-atom RMSD; residues matched by order (resseq numbering may differ).
+
+    superpose=True  -> Kabsch-aligns the mobile ligand onto the reference first
+                        (measures conformer deviation only; rigid-body placement
+                        is removed, so a misplaced rigid pose can score ~0).
+    superpose=False -> direct RMSD in the fixed receptor frame (the correct
+                        pose-recovery metric for redocking controls)."""
     p = PDBParser(QUIET=True)
     ref = p.get_structure("r", ref_pdb)[0][ref_chain]
     mob = p.get_structure("m", mob_pdb)[0][mob_chain]
@@ -179,6 +185,8 @@ def heavy_atom_rmsd(ref_pdb, mob_pdb, ref_chain="B", mob_chain="A"):
         return None, len(common)
     R = np.array([ref_atoms[k] for k in common])
     M = np.array([mob_atoms[k] for k in common])
+    if not superpose:
+        return float(np.sqrt(((R - M) ** 2).sum(1).mean())), len(common)
     Rc = R - R.mean(0)
     Mc = M - M.mean(0)
     U, S, Vt = np.linalg.svd(Rc.T @ Mc)

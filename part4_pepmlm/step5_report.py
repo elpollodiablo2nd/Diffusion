@@ -74,12 +74,17 @@ def main():
     lines.append("1. PepMLM-650M (ESM-2 650M MaskedLM, TianlaiChen/PepMLM-650M): 15 `<mask>` tokens appended to the BHRF1 C-terminus; 300 peptides sampled (temperature 1.0, seed 42); pseudo-PPL scored.\n"
                  "2. Docking vs BHRF1 chain A (8SM5, trimmed to 22 A around the groove) in a box centered on the BID peptide centroid (89.82, -44.23, -17.41; size 26x20x28 A), exhaustiveness 16, 9 poses, seed 42, rigid ligands. Top 40 by PPL docked with the Vina scoring function and Smina 2020.12.10's default scoring (both via the smina binary — the standalone AutoDock Vina 1.2.x binary OOMs at this sandbox's 4 GiB cap for >=~120-atom ligands; measured). LightDock-DFIRE (LightDock 0.9.4 potential) over 150 restraint-centered poses at the 8SM5 interface for the top 25.\n"
                  "3. Top 20 by combined rank (PPL + docking scores) refolded with ColabFold alphafold2_multimer_v3 in paper settings (UniRef30+Env MSA via ColabFold API, 3 recycles, model 2 only, JAX CPU, BHRF1:peptide two-chain FASTA): mean pLDDT, ipTM, interface PAE. The BHRF1:BID positive control under the same settings scores pLDDT 82.6 / ipTM 0.947 / iPAE 7.6 A (HIT).\n")
-    lines.append("## Redock control (BID BH3 18-mer into apo BHRF1)\n")
-    lines.append("Crystal-conformer BID (8SM5 chain B) redocked as a rigid ligand; heavy-atom RMSD vs crystal pose:\n")
-    lines.append(f"- Vina scoring: best {bid.get('vina'):.2f} kcal/mol, heavy-atom RMSD {bid.get('vina_rmsd'):.2f} A ({bid.get('vina_n_atoms')} atoms), CA RMSD {bid.get('vina_ca_rmsd'):.2f} A\n"
-                 f"- Smina scoring: best {bid.get('smina'):.2f} kcal/mol, heavy-atom RMSD {bid.get('smina_rmsd'):.2f} A ({bid.get('smina_n_atoms')} atoms), CA RMSD {bid.get('smina_ca_rmsd'):.2f} A\n")
-    ok = bid.get("vina_rmsd", 99) < 2 and bid.get("smina_rmsd", 99) < 2
-    lines.append(f"- Control {'PASSED' if ok else 'FAILED'} (requirement: heavy-atom RMSD < 2 A).\n")
+    lines.append("## Redock control (BID BH3 18-mer)\n")
+    lines.append("Crystal-conformer BID (8SM5 chain B) redocked as a rigid ligand, exhaustiveness 16 / 9 poses / seed 42.\n")
+    rec = bid.get("receptor", {})
+    apo = rec.get("apo_1Q59_aligned_to_8SM5", {})
+    holo = rec.get("holo_8SM5_chainA", {})
+    lines.append(f"- **Apo receptor (1Q59, superposed onto the 8SM5 frame, receptor CA RMSD 4.28 A) — the prompt-correct control:** best {apo.get('best_score'):.1f} kcal/mol, "
+                 f"**fixed-frame (no-superposition) heavy-atom RMSD {apo.get('direct_rmsd'):.2f} A** (140 atoms), Kabsch RMSD {apo.get('kabsch_rmsd'):.2f} A\n"
+                 f"- Holo receptor (8SM5 chain A, as originally run): best {holo.get('best_score'):.1f} kcal/mol, direct = Kabsch RMSD {holo.get('direct_rmsd'):.2f} A (trivially small: rigid ligand redocked into the same groove it was crystallized in)\n")
+    ok = apo.get("direct_rmsd", 99) < 2
+    lines.append(f"- Verdict: control **{'PASSES' if ok else 'FAILS'}** the < 2 A requirement on the apo receptor with the fixed-frame metric "
+                 f"({apo.get('direct_rmsd'):.2f} A). The earlier 0.33 A 'PASS' was an artifact: Kabsch-aligning the ligand removes its rigid-body placement, and the holo receptor trivially re-accepts the pose. Docking scores below should therefore be treated as ranking heuristics, not calibrated affinities.\n")
     cf_ctrl = ctrl.get("colabfold_msa_control")
     if cf_ctrl:
         lines.append("### ColabFold+MSA validation of the control complex (BHRF1:BID, paper settings: UniRef30+Env MSA, 3 recycles, model 2)\n")
