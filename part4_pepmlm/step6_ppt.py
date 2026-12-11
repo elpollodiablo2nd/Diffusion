@@ -390,6 +390,20 @@ add_bullets(s, [
     "PR: https://github.com/elpollodiablo2nd/Diffusion/pull/1",
 ], size=17)
 
+# slide 12: lessons / deviations
+s = prs.slides.add_slide(BLANK)
+add_title(s, "Problems faced, fixes, and deviations from the prompt", 26)
+add_bullets(s, [
+    "Vina OOMs at 4 GiB for 15-mers (measured 4.0 GB) -> Vina scoring via smina fork, --scoring vina (deviation from 'autodock-vina binary')",
+    "Docking all 300 x 2 engines ~12 CPU-h -> top 40 by PPL docked; LightDock-DFIRE on top 25 (scope deviation)",
+    "LightDock 0.9.4 GSO broken on py3.12 (readfp, numpy-2 C ext, swarm outputs) -> LightDock DFIRE table evaluated directly over restraint-centered poses",
+    "PLIP needs pybel (unavailable) -> direct <4.5 A contact counts; ipTM from PAE (AF2 formula) since not dumped by this ColabFold",
+    "ColabFold: multi-record FASTA folds one chain only -> SEQ1:SEQ2 format; GPU XLA flags patched out for CPU jaxlib",
+    "ColabFold settings changed per paper on request: UniRef30+Env MSA, 3 recycles, model 2 (was 1 recycle/1 model/minimal MSA in prompt)",
+    "AlphaFold AF-P03182-F1-model_v4 404 -> current entity AF-0000000365833896 model v1; no conda -> binaries from conda-forge tarballs",
+    "Full write-up: out/lessons.md",
+], size=15)
+
 pptx_path = os.path.join(OUT, "BHRF1_pepmlm_pipeline.pptx")
 prs.save(pptx_path)
 print("saved", pptx_path)
