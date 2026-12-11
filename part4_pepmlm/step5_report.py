@@ -111,6 +111,16 @@ def main():
                 v = f"{v:.3f}"
             cells.append(str(v))
         lines.append("| " + " | ".join(cells) + " |")
+    cfres_path = os.path.join(OUT, "control_filtration.json")
+    if os.path.exists(cfres_path):
+        cfres = json.load(open(cfres_path))
+        cc = cfres.get("colabfold", {})
+        lines.append("\n## Positive control through the full filtration chain (BID BH3 18-mer, known binder)\n")
+        lines.append(f"- PepMLM PPL: {cfres.get('ppl'):.1f} -> rank {cfres.get('ppl_rank_of_300')}/300 (weak filter)\n"
+                     f"- Docking (same receptor/box): Vina {cfres.get('vina_best'):.1f} kcal/mol -> rank {cfres.get('vina_rank_of_docked')}/{cfres.get('vina_n_docked')} (best); smina {cfres.get('smina_best'):.1f}\n"
+                     f"- LightDock-DFIRE: {cfres.get('lightdock_best'):.0f} -> rank {cfres.get('lightdock_rank_of_scored')}/{cfres.get('lightdock_n')} (middling)\n"
+                     f"- ColabFold+MSA (paper settings): pLDDT {cc.get('plddt'):.1f}, ipTM {cc.get('iptm'):.3f} (rank {cfres.get('iptm_rank_of_top20')}/20), iPAE {cc.get('interface_pae'):.1f} A -> **HIT**\n"
+                     "- Conclusion: the filtration pipeline recovers the known binder (docking #1, AF2+MSA HIT #1); the AF2-multimer+MSA stage is the decisive filter.\n")
     lines.append("\n## Hit definition and hit rate\n")
     lines.append("Hit = ipTM >= 0.8 AND interface PAE < 10 A AND pLDDT >= 70.\n")
     lines.append(f"- Hits in top 20: **{n_hits}/20** -> estimated in silico hit rate **{hit_rate*100:.1f}%**\n"

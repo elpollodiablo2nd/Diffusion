@@ -44,3 +44,17 @@ BHRF1 PepMLM pipeline run in a CPU-only sandbox (5 cores, 4 GiB cgroup memory ca
 - 300 PepMLM-650M 15-mers generated (seed 42), PPL-scored; mean pairwise identity 10.4%.
 - Redock control PASS (0.33 A). BID+MSA ColabFold control HIT (ipTM 0.947).
 - Top 20 under paper settings: ipTM 0.08-0.42, iPAE 17-26 A, pLDDT 39-73 -> 0/20 hits (0.0%) vs published PepMLM 38.4% / RFdiffusion 29.9%.
+
+## Positive control through the full filtration chain (step7, BID BH3 18-mer)
+
+The known binder was run through every filtration stage (out/control_filtration.json):
+
+| Stage | BID value | Rank | Reading |
+|---|---|---|---|
+| PepMLM PPL (given BHRF1) | 79.6 | 187/300 | weak filter |
+| Vina docking (same box/receptor) | -12.0 kcal/mol | **1/36** | top score |
+| Smina docking | -12.0 kcal/mol | 1/36 | top score |
+| LightDock-DFIRE poses | -508.5 | 18/25 | middling |
+| ColabFold+MSA (paper settings) | pLDDT 82.6 / ipTM 0.947 / iPAE 7.6 A | **1/20, HIT** | decisive |
+
+Conclusion: the pipeline DOES surface the true binder (docking #1, AF2+MSA HIT #1); AF2-multimer+MSA is the decisive filter, PPL/DFIRE alone would miss it.

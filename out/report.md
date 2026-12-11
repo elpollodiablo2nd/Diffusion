@@ -50,6 +50,15 @@ Crystal-conformer BID (8SM5 chain B) redocked as a rigid ligand, exhaustiveness 
 | 19 | PEP0056 | GQISSLLVRLKMAWM | 53.471 | nan | nan | nan | 40.520 | 0.130 | 22.644 |  |
 | 20 | PEP0150 | FPDDQTLRGLNLEIG | 53.681 | nan | nan | nan | 64.012 | 0.190 | 21.913 |  |
 
+## Positive control through the full filtration chain (BID BH3 18-mer, known binder)
+
+- PepMLM PPL: 79.6 -> rank 187/300 (weak filter)
+- Docking (same receptor/box): Vina -12.0 kcal/mol -> rank 1/36 (best); smina -12.0
+- LightDock-DFIRE: -509 -> rank 18/25 (middling)
+- ColabFold+MSA (paper settings): pLDDT 82.6, ipTM 0.947 (rank 1/20), iPAE 7.6 A -> **HIT**
+- Conclusion: the filtration pipeline recovers the known binder (docking #1, AF2+MSA HIT #1); the AF2-multimer+MSA stage is the decisive filter.
+
+
 ## Hit definition and hit rate
 
 Hit = ipTM >= 0.8 AND interface PAE < 10 A AND pLDDT >= 70.

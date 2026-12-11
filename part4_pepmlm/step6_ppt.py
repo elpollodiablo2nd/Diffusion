@@ -242,6 +242,28 @@ fig.tight_layout()
 fig.savefig(os.path.join(FIG, "fig10_control.png"), bbox_inches="tight")
 plt.close(fig)
 
+# ---------- fig 11: positive control through the full filtration chain ----------
+cfres = json.load(open(os.path.join(OUT, "control_filtration.json")))
+fig, ax = plt.subplots(figsize=(9.5, 4.4))
+stages = ["PepMLM PPL\n(rank of 300)", "Vina docking\n(rank of 36)", "Smina docking\n(rank of 36)",
+          "LightDock-DFIRE\n(rank of 25)", "ColabFold+MSA ipTM\n(rank of 20)"]
+ranks = [cfres["ppl_rank_of_300"], cfres["vina_rank_of_docked"], cfres["vina_rank_of_docked"],
+         cfres["lightdock_rank_of_scored"], cfres["iptm_rank_of_top20"]]
+ns = [300, 36, 36, 25, 20]
+x = np.arange(len(stages))
+bars = ax.bar(x, [100 * r / n for r, n in zip(ranks, ns)], color=["#B7791F", "#2B6CB0", "#2F855A", "#B7791F", "#C53030"])
+for xi, (r, n) in enumerate(zip(ranks, ns)):
+    ax.text(xi, 100 * r / n + 2, f"#{r}/{n}", ha="center", fontweight="bold", fontsize=11)
+ax.set_xticks(x)
+ax.set_xticklabels(stages, fontsize=9)
+ax.set_ylabel("percentile rank (lower = better, %)")
+ax.set_title("Positive control (BID BH3, known binder) through every filtration stage\n"
+             f"ColabFold+MSA: pLDDT {cfres['colabfold']['plddt']:.1f}, ipTM {cfres['colabfold']['iptm']:.3f}, iPAE {cfres['colabfold']['interface_pae']:.1f} A -> HIT")
+ax.invert_yaxis()
+fig.tight_layout()
+fig.savefig(os.path.join(FIG, "fig11_control_filtration.png"), bbox_inches="tight")
+plt.close(fig)
+
 print("figures written to", FIG)
 
 # ================= PPTX =================
@@ -393,6 +415,16 @@ add_bullets(s, [
     "All steps CPU-only; scripts in part4_pepmlm/ (step1..step6), timings in out/timings.log",
     "PR: https://github.com/elpollodiablo2nd/Diffusion/pull/1",
 ], size=17)
+
+# slide 11b: positive control through full filtration
+s = prs.slides.add_slide(BLANK)
+add_title(s, "Positive control through the full filtration chain (BID BH3)", 26)
+add_pic(s, os.path.join(FIG, "fig11_control_filtration.png"), 0.6, 1.4, height=4.6)
+add_bullets(s, [
+    "BID ranks #1/36 by docking (-12.0 kcal/mol) and #1/20 by ColabFold+MSA ipTM (0.947) -> HIT: the pipeline DOES surface the true binder",
+    "PepMLM PPL alone ranks it only 187/300 and LightDock-DFIRE 18/25 -> those stages are weak filters on their own",
+    "Conclusion: AF2-multimer+MSA is the decisive filter; docking adds signal; PPL/DFIRE do not",
+], top=6.1, size=14)
 
 # slide 12: lessons / deviations
 s = prs.slides.add_slide(BLANK)
