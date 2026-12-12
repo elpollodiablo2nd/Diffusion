@@ -84,9 +84,17 @@ def mock_complex_pdb(target_pdb: Path, target_chain: str, res_spec: str,
     receptor_atoms = [l for l in lines
                       if l.startswith("ATOM") and l[21] == target_chain
                       and lo <= int(l[22:26]) <= hi]
-    binder_src = [l for l in lines
-                  if l.startswith("ATOM") and l[21] == target_chain
-                  and int(l[22:26]) <= binder_len]
+    seen = set()
+    binder_src = []
+    for l in lines:
+        if not (l.startswith("ATOM") and l[21] == target_chain):
+            continue
+        key = l[22:27]
+        if key not in seen:
+            seen.add(key)
+            if len(seen) > binder_len:
+                break
+        binder_src.append(l)
     shift = 80.0 + rng.uniform(0, 20)
 
     def rechain(atom_lines: list[str], new_chain: str, x_shift: float,
