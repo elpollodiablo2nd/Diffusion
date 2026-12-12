@@ -33,6 +33,12 @@ Crystal-conformer BID (8SM5 chain B) redocked as a rigid ligand, exhaustiveness 
 - Spearman correlation PPL vs vina_best: -0.166 (weak — PPL is not a good docking predictor here).
 - Note: in this smina 2020.12.10 build the default scoring IS the Vina scoring function; the smina column was verified byte-identical to vina on all jointly docked peptides, so the full sweep ran vina-only.
 
+## Top-20-by-Vina through ColabFold+MSA (step9, paper settings)
+
+- **Hits: 0/20 = 0.0%** — docking-selected candidates are no better than PPL-selected ones at the AF2 stage.
+- ipTM range 0.09-0.47 (best PEP0028 0.47, vina -11.9), iPAE 16.1-25.9 A, pLDDT 38.6-73.4; BID control remains the only HIT (ipTM 0.947).
+- Top Vina peptide PEP0184 (-13.0 kcal/mol): ipTM 0.39, iPAE 18.4 A.
+
 ## Top 20 peptides
 
 | rank | peptide_id | sequence | ppl | vina_best | smina_best | lightdock_best | plddt | iptm | interface_pae | contacts |

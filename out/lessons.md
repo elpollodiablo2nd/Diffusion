@@ -65,3 +65,8 @@ Conclusion: the pipeline DOES surface the true binder (docking #1, AF2+MSA HIT #
 - Vina best scores: min -13.0 (PEP0184), median -10.5; 183/268 <= -10 kcal/mol. BID control -12.0 -> rank 14/300.
 - Spearman PPL~vina = -0.17: PPL is a weak docking predictor here.
 - **smina default scoring == vina scoring in smina 2020.12.10** (verified byte-identical poses/scores on all jointly docked peptides) -> full sweep ran vina-only, halving the compute. Progress was checkpointed to git every 5 min (step8_watch) to survive sandbox resets.
+
+## Top-20-by-Vina through ColabFold+MSA (step9)
+
+- 0/20 hits (ipTM 0.09-0.47, iPAE 16.1-25.9 A, pLDDT 38.6-73.4). Best Vina peptide PEP0184 (-13.0) -> ipTM 0.39.
+- Same outcome as the PPL-ranked top 20 -> selection criterion (PPL vs docking) does not matter at the AF2+MSA stage; only the BID control hits (0.947).

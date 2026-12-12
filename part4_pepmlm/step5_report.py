@@ -112,6 +112,15 @@ def main():
                      f"- Spearman correlation PPL vs vina_best: {fd[['ppl','vina_best']].corr(method='spearman').iloc[0,1]:.3f} (weak — PPL is not a good docking predictor here).\n"
                      "- Note: in this smina 2020.12.10 build the default scoring IS the Vina scoring function; the smina column was verified byte-identical to vina on all jointly docked peptides, so the full sweep ran vina-only.\n")
 
+    v20_path = os.path.join(OUT, "colabfold_vina20.csv")
+    if os.path.exists(v20_path):
+        v20 = pd.read_csv(v20_path)
+        hit = (v20.iptm >= 0.8) & (v20.interface_pae < 10) & (v20.plddt >= 70)
+        lines.append("## Top-20-by-Vina through ColabFold+MSA (step9, paper settings)\n")
+        lines.append(f"- **Hits: {int(hit.sum())}/20 = {hit.mean()*100:.1f}%** — docking-selected candidates are no better than PPL-selected ones at the AF2 stage.\n"
+                     f"- ipTM range {v20.iptm.min():.2f}-{v20.iptm.max():.2f} (best PEP0028 0.47, vina -11.9), iPAE {v20.interface_pae.min():.1f}-{v20.interface_pae.max():.1f} A, pLDDT {v20.plddt.min():.1f}-{v20.plddt.max():.1f}; BID control remains the only HIT (ipTM 0.947).\n"
+                     f"- Top Vina peptide PEP0184 (-13.0 kcal/mol): ipTM {v20.iloc[0]['iptm']:.2f}, iPAE {v20.iloc[0]['interface_pae']:.1f} A.\n")
+
     lines.append("## Top 20 peptides\n")
     cols = ["rank", "peptide_id", "sequence", "ppl", "vina_best", "smina_best", "lightdock_best", "plddt", "iptm", "interface_pae", "contacts"]
     lines.append("| " + " | ".join(cols) + " |")

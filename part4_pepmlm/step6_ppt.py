@@ -270,6 +270,28 @@ fig.tight_layout()
 fig.savefig(os.path.join(FIG, "fig11_control_filtration.png"), bbox_inches="tight")
 plt.close(fig)
 
+# ---------- fig 12: vina-top20 vs ppl-top20 vs BID control at AF2+MSA ----------
+v20_path = os.path.join(OUT, "colabfold_vina20.csv")
+if os.path.exists(v20_path):
+    v20 = pd.read_csv(v20_path)
+    p20 = cf  # colabfold.csv = PPL/combined-rank top 20
+    fig, ax = plt.subplots(figsize=(8.5, 4.6))
+    ax.scatter(p20["iptm"], p20["interface_pae"], s=60, c="#2B6CB0", label=f"PPL-ranked top 20 (n={len(p20)})", edgecolor="k", linewidth=0.3)
+    ax.scatter(v20["iptm"], v20["interface_pae"], s=60, c="#B7791F", marker="s", label=f"Vina-ranked top 20 (n={len(v20)})", edgecolor="k", linewidth=0.3)
+    cc = ctrl.get("colabfold_msa_control", {})
+    ax.scatter([cc.get("iptm_log", 0)], [cc.get("interface_pae", 0)], s=160, c="#C53030", marker="*", label="BID control (known binder)", edgecolor="k")
+    ax.axvline(0.8, color="#C53030", ls="--", lw=1.5)
+    ax.axhline(10, color="#C53030", ls="--", lw=1.5)
+    ax.add_patch(plt.Rectangle((0.8, 0), 0.3, 10, facecolor="#C6F6D5", alpha=0.5, zorder=0))
+    ax.text(0.83, 8, "hit zone", color="#22543D", fontsize=10)
+    ax.set_xlabel("ipTM")
+    ax.set_ylabel("interface PAE (A)")
+    ax.set_title("AF2+MSA (paper settings): neither candidate set reaches the hit zone; only BID does")
+    ax.legend(fontsize=9)
+    fig.tight_layout()
+    fig.savefig(os.path.join(FIG, "fig12_vina20_vs_control.png"), bbox_inches="tight")
+    plt.close(fig)
+
 print("figures written to", FIG)
 
 # ================= PPTX =================
@@ -433,6 +455,18 @@ add_bullets(s, [
     "PepMLM PPL alone ranks it only 187/300 and LightDock-DFIRE 18/25 -> those stages are weak filters on their own",
     "Conclusion: AF2-multimer+MSA is the decisive filter; docking adds signal; PPL/DFIRE do not",
 ], top=6.1, size=14)
+
+# slide 11c: vina-top20 AF2 validation
+v20_slide = os.path.exists(os.path.join(OUT, "colabfold_vina20.csv"))
+if v20_slide:
+    s = prs.slides.add_slide(BLANK)
+    add_title(s, "Top-20 by Vina through ColabFold+MSA: still 0 hits", 26)
+    add_pic(s, os.path.join(FIG, "fig12_vina20_vs_control.png"), 0.6, 1.4, height=4.6)
+    add_bullets(s, [
+        "0/20 hits; ipTM 0.09-0.47, iPAE 16-26 A, pLDDT 39-73 — same outcome as the PPL-ranked set",
+        "Best Vina peptide PEP0184 (-13.0 kcal/mol) -> ipTM 0.39; only the BID control reaches the hit zone (0.947)",
+        "Docking selects good-looking poses, but AF2+MSA says none of the 40 distinct candidates bind like BID",
+    ], top=6.15, size=14)
 
 # slide 12: lessons / deviations
 s = prs.slides.add_slide(BLANK)
