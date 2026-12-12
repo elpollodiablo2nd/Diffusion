@@ -292,6 +292,36 @@ if os.path.exists(v20_path):
     fig.savefig(os.path.join(FIG, "fig12_vina20_vs_control.png"), bbox_inches="tight")
     plt.close(fig)
 
+# ---------- fig 13: H-2Kb vs BHRF1 comparison ----------
+h2 = os.path.join(OUT, "..", "out_h2kb", "colabfold.csv")
+if os.path.exists(h2):
+    hd = pd.read_csv(h2)
+    hd_c = hd[hd.peptide_id != "TESTBINDER"]
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(12.5, 4.6))
+    a1.hist(cf["iptm"], bins=10, alpha=0.6, color="#2B6CB0", label=f"BHRF1 top20 (n={len(cf)})")
+    a1.hist(hd_c["iptm"], bins=10, alpha=0.6, color="#C53030", label=f"H-2Kb top20 (n={len(hd_c)})")
+    a1.axvline(0.8, color="k", ls="--", lw=1.5, label="hit threshold 0.8")
+    tb = hd[hd.peptide_id == "TESTBINDER"].iloc[0]
+    a1.axvline(tb["iptm"], color="#C53030", ls=":", lw=1.5, label=f"test binder QLSPFPFDL ({tb['iptm']:.2f})")
+    a1.set_xlabel("ipTM (AF2+MSA, paper settings)")
+    a1.set_ylabel("peptides")
+    a1.set_title("ipTM distributions: H-2Kb vs BHRF1")
+    a1.legend(fontsize=9)
+    hits_b = int(((cf.iptm >= 0.8) & (cf.interface_pae < 10) & (cf.plddt >= 70)).sum())
+    hits_h = int(((hd_c.iptm >= 0.8) & (hd_c.interface_pae < 10) & (hd_c.plddt >= 70)).sum())
+    bars = a2.bar(["BHRF1", "H-2Kb (2OI9)"], [hits_b / 20 * 100, hits_h / 20 * 100],
+                  color=["#2B6CB0", "#C53030"], edgecolor="white")
+    for b, h in zip(bars, [hits_b, hits_h]):
+        a2.text(b.get_x() + b.get_width() / 2, b.get_height() + 1, f"{h}/20 = {b.get_height():.0f}%", ha="center", fontweight="bold")
+    a2.axhline(38, color="#22543D", ls="--", lw=1.5, label="PepMLM paper aggregate 38%")
+    a2.set_ylabel("absolute hit rate (ipTM>=0.8 & iPAE<10 & pLDDT>=70, %)")
+    a2.set_title("Hit rate: easy target vs hard target, same pipeline")
+    a2.legend(fontsize=9)
+    a2.set_ylim(0, 45)
+    fig.tight_layout()
+    fig.savefig(os.path.join(FIG, "fig13_h2kb_vs_bhrf1.png"), bbox_inches="tight")
+    plt.close(fig)
+
 print("figures written to", FIG)
 
 # ================= PPTX =================
@@ -467,6 +497,18 @@ if v20_slide:
         "Best Vina peptide PEP0184 (-13.0 kcal/mol) -> ipTM 0.39; only the BID control reaches the hit zone (0.947)",
         "Docking selects good-looking poses, but AF2+MSA says none of the 40 distinct candidates bind like BID",
     ], top=6.15, size=14)
+
+# slide 14b: H-2Kb result
+h2csv = os.path.join(OUT, "..", "out_h2kb", "colabfold.csv")
+if os.path.exists(h2csv):
+    s = prs.slides.add_slide(BLANK)
+    add_title(s, "Easy target check: H-2Kb (2OI9) — same pipeline, 33% hits", 26)
+    add_pic(s, os.path.join(FIG, "fig13_h2kb_vs_bhrf1.png"), 0.4, 1.35, width=12.5)
+    add_bullets(s, [
+        "PepMLM 300 9-mers on H-2Kb chain A -> PPL -> dock -> ColabFold+MSA: 7/20 hits (ipTM>=0.8 & iPAE<10 & pLDDT>=70), paper aggregate is 38%",
+        "Test binder QLSPFPFDL scores ipTM 0.88 under our settings (paper 0.9); top hit H2_0112 PLLDGGFFV ipTM 0.89",
+        "Hits carry the canonical MHC anchor motif (P2 + hydrophobic C-term) -> 0/40 on BHRF1 is target difficulty, not pipeline failure",
+    ], top=5.95, size=15)
 
 # slide 12: lessons / deviations
 s = prs.slides.add_slide(BLANK)

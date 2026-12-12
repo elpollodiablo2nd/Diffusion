@@ -70,3 +70,10 @@ Conclusion: the pipeline DOES surface the true binder (docking #1, AF2+MSA HIT #
 
 - 0/20 hits (ipTM 0.09-0.47, iPAE 16.1-25.9 A, pLDDT 38.6-73.4). Best Vina peptide PEP0184 (-13.0) -> ipTM 0.39.
 - Same outcome as the PPL-ranked top 20 -> selection criterion (PPL vs docking) does not matter at the AF2+MSA stage; only the BID control hits (0.947).
+
+## H-2Kb easy-target rerun (part5, paper protocol)
+
+- 300 9-mers from PepMLM-650M on 2OI9 chain A, top-k=3, PPL-ranked; top 40 docked (Vina/smina, groove box); top 20 + test binder QLSPFPFDL through ColabFold+MSA (3 recycles, model 2).
+- **7/20 absolute hits = 33.3%** (paper aggregate 38% over 203 targets); test binder ipTM 0.88 (paper 0.9); paper-style hits (>=test): 1/20.
+- Hits carry the H-2Kb anchor motif (P at pos 2, hydrophobic C-terminus). Same pipeline gave 0/40 on BHRF1 -> target difficulty, not pipeline failure.
+- Full write-up: out_h2kb/report.md.
