@@ -1,0 +1,54 @@
+{
+  "bid_redock": {
+    "vina": -16.5,
+    "vina_rmsd": 0.3339024347272147,
+    "vina_n_atoms": 140,
+    "default": -12.0,
+    "default_rmsd": null,
+    "default_n_atoms": 0,
+    "smina_rmsd": 0.3339024347272147,
+    "smina_n_atoms": 140,
+    "smina": -16.5,
+    "note": "crystal BID BH3 18-mer (8SM5 chain B) redocked as rigid ligand into apo BHRF1",
+    "vina_ca_rmsd": 0.28809146564860977,
+    "smina_ca_rmsd": 0.28809146564860977,
+    "receptor": {
+      "holo_8SM5_chainA": {
+        "best_score": -16.5,
+        "direct_rmsd": 0.33,
+        "kabsch_rmsd": 0.33,
+        "note": "trivial: same holo groove; rigid ligand"
+      },
+      "apo_1Q59_aligned_to_8SM5": {
+        "best_score": 26.4,
+        "direct_rmsd": 9.88,
+        "kabsch_rmsd": 6.17,
+        "n_atoms": 140,
+        "note": "prompt-correct control: apo receptor superposed onto 8SM5 frame (CA 4.28 A), fixed-frame direct RMSD"
+      }
+    },
+    "verdict": "FAIL on apo 1Q59 with fixed-frame RMSD (9.88 A > 2 A); the earlier 0.33 A PASS was an artifact of Kabsch-aligning the ligand (removes rigid-body placement) and docking into the holo 8SM5 receptor",
+    "metric_note": "heavy_atom_rmsd now supports superpose=False (direct fixed-frame RMSD)"
+  },
+  "box_center": [
+    89.82,
+    -44.23,
+    -17.41
+  ],
+  "box_size": [
+    26.0,
+    20.0,
+    28.0
+  ],
+  "docked_peptides": 40,
+  "colabfold_msa_control": {
+    "fasta": "BHRF1(191aa):BID_BH3(18aa)",
+    "settings": "alphafold2_multimer_v3, MSA mmseqs2_uniref_env (ColabFold API), 3 recycles, model 2 only",
+    "plddt": 82.62354066985645,
+    "iptm_log": 0.947,
+    "iptm_from_pae": 0.9501852752995076,
+    "interface_pae": 7.562079697498545,
+    "ptm": 0.8,
+    "hit": true
+  }
+}

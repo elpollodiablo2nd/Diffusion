@@ -1,0 +1,22 @@
+{
+  "peptide": "BID_BH3",
+  "sequence": "DIIRNIARHLAQVGDSMD",
+  "ppl": 79.58797454833984,
+  "ppl_rank_of_300": 187,
+  "ppl_percentile": 62.3,
+  "vina_best": -12.0,
+  "smina_best": -12.0,
+  "vina_rank_of_docked": 1,
+  "vina_n_docked": 36,
+  "lightdock_best": -508.5409740789283,
+  "lightdock_rank_of_scored": 18,
+  "lightdock_n": 25,
+  "colabfold": {
+    "plddt": 82.62354066985645,
+    "iptm": 0.947,
+    "interface_pae": 7.562079697498545,
+    "hit": true
+  },
+  "iptm_rank_of_top20": 1,
+  "ipaE_rank_of_top20": 1
+}
