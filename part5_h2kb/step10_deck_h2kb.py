@@ -106,6 +106,45 @@ fig.tight_layout()
 fig.savefig(os.path.join(FIGH2, "h2_vs_bhrf1.png"), bbox_inches="tight")
 plt.close(fig)
 
+# fig E: correlation heatmap + regression plots (H-2Kb top20, BHRF1 top20)
+h2m = hd_c.merge(dock[["peptide_id", "ppl"]], on="peptide_id")
+b_d = pd.read_csv(os.path.join(OUT, "docking.csv"))
+b_c = pd.read_csv(os.path.join(OUT, "colabfold.csv"))
+bm = b_c.merge(b_d[["peptide_id", "ppl", "vina_best"]], on="peptide_id", suffixes=("", "_d"))
+bm = bm.rename(columns={"vina_best_d": "vina_best"})
+bm["abs_hit"] = (bm.iptm >= 0.8) & (bm.interface_pae < 10) & (bm.plddt >= 70)
+
+fig, axes = plt.subplots(1, 3, figsize=(14.5, 4.6))
+cols = ["ppl", "vina_best", "iptm", "interface_pae", "plddt"]
+labels = ["PPL", "Vina", "ipTM", "iPAE", "pLDDT"]
+corr = h2m[cols].corr(method="spearman")
+im = axes[0].imshow(corr.values, cmap="RdBu_r", vmin=-1, vmax=1)
+axes[0].set_xticks(range(5)); axes[0].set_xticklabels(labels, rotation=45, ha="right", fontsize=9)
+axes[0].set_yticks(range(5)); axes[0].set_yticklabels(labels, fontsize=9)
+for a in range(5):
+    for b in range(5):
+        axes[0].text(b, a, f"{corr.values[a, b]:.2f}", ha="center", va="center", fontsize=8,
+                     color="white" if abs(corr.values[a, b]) > 0.6 else "black")
+axes[0].set_title("Spearman corr, H-2Kb top20 (n=20)")
+fig.colorbar(im, ax=axes[0], fraction=0.046)
+
+for ax, xcol, xlabel in [(axes[1], "vina_best", "Vina best (kcal/mol)"), (axes[2], "ppl", "PPL")]:
+    ax.scatter(h2m[xcol], h2m["iptm"], c=["#C53030" if h else "#A0AEC0" for h in h2m["abs_hit"]],
+               s=55, edgecolor="k", linewidth=0.3, label="H-2Kb hit")
+    ax.scatter(bm[xcol], bm["iptm"], c=["#2B6CB0" if h else "#CBD5E0" for h in bm["abs_hit"]],
+               s=45, marker="s", edgecolor="k", linewidth=0.3, label="BHRF1 (hit=none)")
+    r = np.polyfit(h2m[xcol], h2m["iptm"], 1)
+    xs = np.linspace(h2m[xcol].min(), h2m[xcol].max(), 50)
+    ax.plot(xs, np.polyval(r, xs), color="#C53030", lw=1.5, ls="--", label=f"H-2Kb fit (rho={h2m[[xcol,'iptm']].corr(method='spearman').iloc[0,1]:.2f})")
+    ax.axhline(0.8, color="k", ls=":", lw=1)
+    ax.set_xlabel(xlabel); ax.set_ylabel("ipTM")
+    ax.legend(fontsize=7.5, loc="lower right")
+axes[1].set_title("Vina vs ipTM (regression)")
+axes[2].set_title("PPL vs ipTM (regression)")
+fig.tight_layout()
+fig.savefig(os.path.join(FIGH2, "h2_corr_regression.png"), bbox_inches="tight")
+plt.close(fig)
+
 # ================= deck =================
 prs = Presentation()
 prs.slide_width = Inches(13.333)
@@ -207,7 +246,16 @@ for i, (_, r) in enumerate(top10.iterrows(), 1):
         if para.runs:
             para.runs[0].font.size = Pt(13)
 
-# 8 takeaways
+# 8 correlations & regression
+s = prs.slides.add_slide(BLANK)
+title(s, "Correlations: AF2 metrics vs Vina vs PPL", 28)
+pic(s, os.path.join(FIGH2, "h2_corr_regression.png"), 0.3, 1.35, width=12.7)
+bullets(s, [
+    "H-2Kb: Vina-ipTM rho=-0.41, PPL-ipTM rho=-0.35 (better score -> higher ipTM); BHRF1: both ~0 -> nothing predicts AF2 quality on the hard target",
+    "ipTM, iPAE, pLDDT are near-redundant (rho -0.95..0.99) -> ipTM alone suffices for ranking",
+], top=6.35, height=1.0, size=13)
+
+# 9 takeaways
 s = prs.slides.add_slide(BLANK)
 title(s, "Takeaways", 30)
 bullets(s, [
