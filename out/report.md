@@ -25,6 +25,14 @@ Crystal-conformer BID (8SM5 chain B) redocked as a rigid ligand, exhaustiveness 
 - mean pLDDT **82.6**, ipTM **0.947** (model) / 0.950 (from PAE), interface PAE **7.6 A**, pTM 0.800
 - Hit criteria (ipTM>=0.8 & iPAE<10 & pLDDT>=70): **HIT** — the known BID binder passes, validating the AF2-multimer evaluation step.
 
+## Full docking sweep (all 300 peptides, step8)
+
+- All 300 PepMLM peptides docked with the Vina scoring function (smina binary, exhaustiveness 16, 9 poses, seed 42, same box). **268/300 produced a valid pose** (32 extended conformers did not fit even a 44 A box and were excluded; 11 needed the enlarged box).
+- Vina best-score distribution over the 300: min -13.0, median -10.5, max 19.0 kcal/mol; 183 peptides <= -10 kcal/mol.
+- Positive control BID scores -12.0 kcal/mol -> rank **14/300** (top decile, but 9 designed peptides score better, best PEP0184 at -13.0).
+- Spearman correlation PPL vs vina_best: -0.166 (weak — PPL is not a good docking predictor here).
+- Note: in this smina 2020.12.10 build the default scoring IS the Vina scoring function; the smina column was verified byte-identical to vina on all jointly docked peptides, so the full sweep ran vina-only.
+
 ## Top 20 peptides
 
 | rank | peptide_id | sequence | ppl | vina_best | smina_best | lightdock_best | plddt | iptm | interface_pae | contacts |

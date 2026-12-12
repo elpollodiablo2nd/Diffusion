@@ -66,12 +66,18 @@ plt.close(fig)
 
 # ---------- fig 3: docking scores ----------
 d = df.dropna(subset=["vina_best"]).copy()
+full_path = os.path.join(OUT, "docking_full.csv")
 fig, axes = plt.subplots(1, 3, figsize=(13, 4))
-axes[0].hist(d["vina_best"], bins=15, color="#2B6CB0", edgecolor="white")
-axes[0].set_title("Vina scoring (best pose, kcal/mol)")
-axes[0].set_xlabel("affinity")
+if os.path.exists(full_path):
+    fd = pd.read_csv(full_path).dropna(subset=["vina_best"])
+    axes[0].hist(fd["vina_best"], bins=30, color="#2B6CB0", edgecolor="white")
+    axes[0].set_title(f"Vina scoring, ALL peptides (n={len(fd)})")
+else:
+    axes[0].hist(d["vina_best"], bins=15, color="#2B6CB0", edgecolor="white")
+    axes[0].set_title("Vina scoring (best pose, kcal/mol)")
+axes[0].set_xlabel("affinity (kcal/mol)")
 axes[1].hist(d["smina_best"], bins=15, color="#2F855A", edgecolor="white")
-axes[1].set_title("Smina default scoring (kcal/mol)")
+axes[1].set_title("Smina default (= vina in this build, verified identical)")
 axes[1].set_xlabel("affinity")
 dl = d.dropna(subset=["lightdock_best"])
 axes[2].hist(dl["lightdock_best"], bins=12, color="#B7791F", edgecolor="white")
@@ -79,7 +85,7 @@ axes[2].set_title(f"LightDock-DFIRE (n={len(dl)})")
 axes[2].set_xlabel("DFIRE score")
 for a in axes:
     a.set_ylabel("peptides") if a is axes[0] else None
-fig.suptitle(f"Docking of top {len(d)} peptides by PPL (box: BID groove, exhaustiveness 16)")
+fig.suptitle("Docking vs BHRF1 groove (exhaustiveness 16, 9 poses, rigid ligands; BID control -12.0 = rank 14/300)")
 fig.tight_layout()
 fig.savefig(os.path.join(FIG, "fig3_docking.png"), bbox_inches="tight")
 plt.close(fig)
@@ -329,10 +335,12 @@ add_pic(s, os.path.join(FIG, "fig4_ppl_vs_dock.png"), 7.0, 1.4, height=5.4)
 
 # slide 4: docking
 s = prs.slides.add_slide(BLANK)
-add_title(s, "Docking: Vina & Smina scoring + LightDock-DFIRE (top 40 by PPL)")
+add_title(s, "Docking: all 300 peptides (Vina scoring) + LightDock-DFIRE on top set")
 add_pic(s, os.path.join(FIG, "fig3_docking.png"), 0.4, 1.4, width=12.5)
-add_bullets(s, ["Best pose -11.6 kcal/mol (PEP0029); ligands rigid (TORSDOF 0) for tractable exhaustive search"],
-            top=5.9, size=16)
+add_bullets(s, [
+    "All 300 docked (268 valid poses; 32 extended conformers excluded). Best designed peptide -13.0 kcal/mol; BID control -12.0 = rank 14/300",
+    "smina default scoring verified byte-identical to vina in this build -> vina-only sweep; PPL correlates weakly with docking (spearman -0.17)",
+], top=5.9, size=16)
 
 # slide 5: structure
 s = prs.slides.add_slide(BLANK)

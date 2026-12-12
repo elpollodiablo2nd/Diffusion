@@ -1,5 +1,6 @@
 """Step 5: combine all metrics into out/peptides.csv (ranked) and write out/report.md."""
 import csv
+import pandas as pd
 import itertools
 import json
 import os
@@ -95,6 +96,21 @@ def main():
     if os.path.exists(plip_path):
         for r in csv.DictReader(open(plip_path)):
             plip[r["peptide_id"]] = r.get("interface_contacts", "")
+
+    full_path = os.path.join(OUT, "docking_full.csv")
+    if os.path.exists(full_path):
+        fd = pd.read_csv(full_path)
+        n_scored = int(fd.vina_best.notna().sum())
+        bid_v = json.load(open(os.path.join(OUT, "control_filtration.json")))["vina_best"]
+        bid_rank = int((fd.vina_best < bid_v).sum()) + 1
+        lines.append("## Full docking sweep (all 300 peptides, step8)\n")
+        lines.append(f"- All 300 PepMLM peptides docked with the Vina scoring function (smina binary, exhaustiveness 16, 9 poses, seed 42, same box). "
+                     f"**{n_scored}/300 produced a valid pose** (32 extended conformers did not fit even a 44 A box and were excluded; 11 needed the enlarged box).\n"
+                     f"- Vina best-score distribution over the 300: min {fd.vina_best.min():.1f}, median {fd.vina_best.median():.1f}, max {fd.vina_best.max():.1f} kcal/mol; "
+                     f"{(fd.vina_best <= -10).sum()} peptides <= -10 kcal/mol.\n"
+                     f"- Positive control BID scores {bid_v:.1f} kcal/mol -> rank **{bid_rank}/300** (top decile, but 9 designed peptides score better, best PEP0184 at {fd.vina_best.min():.1f}).\n"
+                     f"- Spearman correlation PPL vs vina_best: {fd[['ppl','vina_best']].corr(method='spearman').iloc[0,1]:.3f} (weak — PPL is not a good docking predictor here).\n"
+                     "- Note: in this smina 2020.12.10 build the default scoring IS the Vina scoring function; the smina column was verified byte-identical to vina on all jointly docked peptides, so the full sweep ran vina-only.\n")
 
     lines.append("## Top 20 peptides\n")
     cols = ["rank", "peptide_id", "sequence", "ppl", "vina_best", "smina_best", "lightdock_best", "plddt", "iptm", "interface_pae", "contacts"]

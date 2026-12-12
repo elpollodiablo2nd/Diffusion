@@ -58,3 +58,10 @@ The known binder was run through every filtration stage (out/control_filtration.
 | ColabFold+MSA (paper settings) | pLDDT 82.6 / ipTM 0.947 / iPAE 7.6 A | **1/20, HIT** | decisive |
 
 Conclusion: the pipeline DOES surface the true binder (docking #1, AF2+MSA HIT #1); AF2-multimer+MSA is the decisive filter, PPL/DFIRE alone would miss it.
+
+## Full 300-peptide docking sweep (step8, vina-only)
+
+- All 300 peptides docked (exhaustiveness 16, 9 poses, seed 42, same box): **268/300 valid poses**; 32 extended conformers did not fit even a 44 A box (11 needed the enlarged box, step8b).
+- Vina best scores: min -13.0 (PEP0184), median -10.5; 183/268 <= -10 kcal/mol. BID control -12.0 -> rank 14/300.
+- Spearman PPL~vina = -0.17: PPL is a weak docking predictor here.
+- **smina default scoring == vina scoring in smina 2020.12.10** (verified byte-identical poses/scores on all jointly docked peptides) -> full sweep ran vina-only, halving the compute. Progress was checkpointed to git every 5 min (step8_watch) to survive sandbox resets.
