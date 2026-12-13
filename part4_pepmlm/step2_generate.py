@@ -40,13 +40,15 @@ def main():
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--temperature", type=float, default=1.0)
     ap.add_argument("--batch", type=int, default=6)
+    ap.add_argument("--target-fasta", default=os.path.join(DATA, "P03182.fasta"))
+    ap.add_argument("--label", default="BHRF1")
     args = ap.parse_args()
 
     torch.manual_seed(args.seed)
     np.random.seed(args.seed)
 
-    target = read_fasta(os.path.join(DATA, "P03182.fasta"))
-    print(f"BHRF1 sequence ({len(target)} aa): {target}")
+    target = read_fasta(args.target_fasta)
+    print(f"{args.label} sequence ({len(target)} aa): {target}")
 
     model_id = "TianlaiChen/PepMLM-650M"
     tok = AutoTokenizer.from_pretrained(model_id)
