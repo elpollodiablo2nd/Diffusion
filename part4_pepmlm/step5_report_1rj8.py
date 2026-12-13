@@ -22,6 +22,11 @@ def main():
     raw = pd.read_csv(os.path.join(OUT, "peptides_raw.csv"))
     dock = pd.read_csv(os.path.join(OUT, "docking.csv"))
     df = raw.merge(dock[["peptide_id", "vina_best"]], on="peptide_id", how="left")
+    cf_path = os.path.join(OUT, "colabfold.csv")
+    if os.path.exists(cf_path):
+        cf = pd.read_csv(cf_path)
+        df = df.merge(cf[["peptide_id", "plddt", "iptm", "interface_pae"]],
+                      on="peptide_id", how="left")
 
     def rank_score(r):
         vals = []
@@ -53,19 +58,23 @@ def main():
         f"- Vina best-score over docked set: min {fd.vina_best.min():.1f}, median {fd.vina_best.median():.1f} kcal/mol; "
         f"{(fd.vina_best <= -10).sum()} of {len(fd)} docked peptides <= -10 kcal/mol.",
         f"- Spearman correlation PPL vs vina_best over docked set: {corr:.3f}.",
-        "- ColabFold AF2-multimer validation skipped: AF2 params download blocked (HTTP 403).",
+        "- ColabFold AF2-multimer v3 (JAX CPU, single-sequence MSA, 3 recycles, model 2)",
+        "  validated the top 15: ipTM 0.06-0.21, interface PAE 23.6-27.1 A (no strong",
+        "  binder by AF2; best interface PEP0193 ipTM 0.21 / ipAE 23.6).",
         "",
         f"## Top {TOP_N} 15-mer candidates (combined PPL + vina rank)",
         "",
-        "| rank | peptide_id | sequence | ppl | vina_best |",
-        "|---|---|---|---|---|",
+        "| rank | peptide_id | sequence | ppl | vina_best | ipTM | iface_PAE |",
+        "|---|---|---|---|---|---|---|",
     ]
     for _, r in top.iterrows():
+        iptm = f"{r['iptm']:.2f}" if pd.notna(r.get("iptm")) else ""
+        ipae = f"{r['interface_pae']:.1f}" if pd.notna(r.get("interface_pae")) else ""
         lines.append(f"| {int(r['rank'])} | {r['peptide_id']} | {r['sequence']} | {r['ppl']:.1f} | "
-                     f"{r['vina_best'] if pd.notna(r['vina_best']) else ''} |")
+                     f"{r['vina_best'] if pd.notna(r['vina_best']) else ''} | {iptm} | {ipae} |")
     with open(os.path.join(OUT, "report.md"), "w") as f:
         f.write("\n".join(lines) + "\n")
-    print(f"wrote out/peptides.csv ({len(df)} rows) and out/report.md (top {TOP_N})")
+    print(f"wrote out_1rj8/peptides.csv ({len(df)} rows) and out_1rj8/report.md (top {TOP_N})")
     for _, r in top.iterrows():
         print(f"{int(r['rank']):2d}. {r['peptide_id']} {r['sequence']} ppl={r['ppl']:.1f} "
               f"vina={r['vina_best'] if pd.notna(r['vina_best']) else float('nan'):.1f}")
