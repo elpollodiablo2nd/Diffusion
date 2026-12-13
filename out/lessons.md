@@ -77,3 +77,8 @@ Conclusion: the pipeline DOES surface the true binder (docking #1, AF2+MSA HIT #
 - **7/20 absolute hits = 33.3%** (paper aggregate 38% over 203 targets); test binder ipTM 0.88 (paper 0.9); paper-style hits (>=test): 1/20.
 - Hits carry the H-2Kb anchor motif (P at pos 2, hydrophobic C-terminus). Same pipeline gave 0/40 on BHRF1 -> target difficulty, not pipeline failure.
 - Full write-up: out_h2kb/report.md.
+
+## PPL scoring method (step12)
+
+- The PepMLM paper computes pseudo-PPL positionally, masking ONE residue at a time (Salazar 2019); our original pipeline scored the whole span in one unmasked pass. On the H-2Kb 60-peptide spectrum: per-residue PPL vs ipTM spearman -0.15 (expected sign, paper ~-0.41 Pearson) vs one-shot +0.51 (inverted artifact); the two PPLs correlate only -0.36. The earlier "PPL anti-correlates on H-2Kb" was a scoring bug, now corrected (out_h2kb/ppl_perresidue.csv).
+- The paper does NOT use Vina/LightDock at all: its benchmark is AF2-Multimer ipTM vs test binder with ColabFold defaults (all 5 models); we ran model 2 only per the task prompt.

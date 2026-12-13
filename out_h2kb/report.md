@@ -41,3 +41,10 @@ On an easy, in-distribution target (MHC groove, deep training signal), the exact
 - Vina vs ipTM across the spectrum: spearman -0.16 (weak); PPL rank was not a useful filter here.
 - Best binders (ipTM 0.91-0.94) all share the FPxx…V/L/I anchor motif (e.g. H2_0274 FPLPSFGVL 0.94, H2_0173 FPLDGFGVL 0.93, H2_0196 FPAPSYFVL 0.93).
 - Figure: out_h2kb/figures/h2_spectrum.png; data: out_h2kb/colabfold_full_spectrum.csv.
+
+## Per-residue-masked PPL (step12, paper method)
+
+- Paper computes pseudo-PPL positionally (one masked residue at a time, Salazar 2019); our original score was a one-shot whole-span NLL.
+- On the 60-peptide spectrum: per-residue PPL vs ipTM spearman **-0.15** (expected negative; paper reports Pearson ~-0.41); one-shot vs ipTM **+0.51 (inverted)**; the two PPLs correlate at only -0.36.
+- Conclusion: the earlier "PPL anti-correlates with binding on H-2Kb" was an artifact of the one-shot scoring; with the paper's per-residue PPL the signal is weakly negative as expected (weak because 9-mers in a narrow motif space all score similarly).
+- Figure: out_h2kb/figures/h2_ppl_methods.png; data: out_h2kb/ppl_perresidue.csv.

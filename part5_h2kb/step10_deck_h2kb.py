@@ -248,14 +248,23 @@ for i, (_, r) in enumerate(top10.iterrows(), 1):
 
 # 8 full spectrum
 s = prs.slides.add_slide(BLANK)
-title(s, "Full spectrum (60 peptides): 60% hit rate, PPL anti-correlates", 28)
+title(s, "Full spectrum (60 peptides): 60% hit rate across PPL strata", 28)
 pic(s, os.path.join(FIGH2, "h2_spectrum.png"), 0.3, 1.35, width=12.7)
 bullets(s, [
-    "Strata by PPL rank of 300: top20 7/20 hits, mid20 12/20, worst20 17/20 -> PPL does NOT rank binders on H-2Kb (rho=+0.51 with ipTM, inverted)",
+    "Strata by one-shot PPL rank of 300: top20 7/20 hits, mid20 12/20, worst20 17/20 — but one-shot PPL is not the paper metric (see next slide)",
     "Vina weakly anti-correlates with ipTM across the spectrum (rho=-0.16); best binders all carry the FPxx..V/L/I MHC anchor motif",
 ], top=6.35, height=1.0, size=13)
 
-# 9 correlations & regression
+# 9 PPL scoring-method comparison
+s = prs.slides.add_slide(BLANK)
+title(s, "PPL must be per-residue masked (paper) — one-shot inverts the signal", 26)
+pic(s, os.path.join(FIGH2, "h2_ppl_methods.png"), 0.6, 1.4, width=12.1)
+bullets(s, [
+    "Paper PPL = pseudo-PPL (Salazar 2019), one residue masked at a time: rho=-0.15 vs ipTM (expected negative; paper reports ~-0.41)",
+    "Our original one-shot whole-span score: rho=+0.51 (inverted artifact); the two PPLs barely correlate (rho=-0.36) — earlier 'PPL anti-correlates' finding was a scoring bug",
+], top=6.15, height=1.2, size=13)
+
+# 10 correlations & regression
 s = prs.slides.add_slide(BLANK)
 title(s, "Correlations: AF2 metrics vs Vina vs PPL", 28)
 pic(s, os.path.join(FIGH2, "h2_corr_regression.png"), 0.3, 1.35, width=12.7)
@@ -264,7 +273,7 @@ bullets(s, [
     "ipTM, iPAE, pLDDT are near-redundant (rho -0.95..0.99) -> ipTM alone suffices for ranking",
 ], top=6.35, height=1.0, size=13)
 
-# 10 takeaways
+# 11 takeaways
 s = prs.slides.add_slide(BLANK)
 title(s, "Takeaways", 30)
 bullets(s, [
