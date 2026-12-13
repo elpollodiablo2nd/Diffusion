@@ -33,3 +33,11 @@ Target: H-2Kb MHC class I heavy chain (2OI9 chain A, 175 aa). Positive control: 
 ## Conclusion
 
 On an easy, in-distribution target (MHC groove, deep training signal), the exact pipeline that gave 0/40 on BHRF1 yields 33% AF2-validated hits — matching the PepMLM paper's ~38%. The 0-hit BHRF1 result is target difficulty, not pipeline failure.
+
+## Full spectrum (step11: top20 + mid20 + worst20 by PPL, all folded)
+
+- Overall absolute hit rate: **36/60 = 60%** (test binder 0.88 excluded from rate).
+- By PPL stratum: top20 7/20, mid20 12/20, **worst20 17/20** (mean ipTM 0.72 / 0.77 / 0.87) — PPL *anti*-correlates with ipTM on H-2Kb (spearman +0.51): the highest-PPL (least "natural") peptides bind best in silico.
+- Vina vs ipTM across the spectrum: spearman -0.16 (weak); PPL rank was not a useful filter here.
+- Best binders (ipTM 0.91-0.94) all share the FPxx…V/L/I anchor motif (e.g. H2_0274 FPLPSFGVL 0.94, H2_0173 FPLDGFGVL 0.93, H2_0196 FPAPSYFVL 0.93).
+- Figure: out_h2kb/figures/h2_spectrum.png; data: out_h2kb/colabfold_full_spectrum.csv.

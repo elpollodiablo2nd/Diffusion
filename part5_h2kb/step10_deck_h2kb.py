@@ -246,7 +246,16 @@ for i, (_, r) in enumerate(top10.iterrows(), 1):
         if para.runs:
             para.runs[0].font.size = Pt(13)
 
-# 8 correlations & regression
+# 8 full spectrum
+s = prs.slides.add_slide(BLANK)
+title(s, "Full spectrum (60 peptides): 60% hit rate, PPL anti-correlates", 28)
+pic(s, os.path.join(FIGH2, "h2_spectrum.png"), 0.3, 1.35, width=12.7)
+bullets(s, [
+    "Strata by PPL rank of 300: top20 7/20 hits, mid20 12/20, worst20 17/20 -> PPL does NOT rank binders on H-2Kb (rho=+0.51 with ipTM, inverted)",
+    "Vina weakly anti-correlates with ipTM across the spectrum (rho=-0.16); best binders all carry the FPxx..V/L/I MHC anchor motif",
+], top=6.35, height=1.0, size=13)
+
+# 9 correlations & regression
 s = prs.slides.add_slide(BLANK)
 title(s, "Correlations: AF2 metrics vs Vina vs PPL", 28)
 pic(s, os.path.join(FIGH2, "h2_corr_regression.png"), 0.3, 1.35, width=12.7)
@@ -255,7 +264,7 @@ bullets(s, [
     "ipTM, iPAE, pLDDT are near-redundant (rho -0.95..0.99) -> ipTM alone suffices for ranking",
 ], top=6.35, height=1.0, size=13)
 
-# 9 takeaways
+# 10 takeaways
 s = prs.slides.add_slide(BLANK)
 title(s, "Takeaways", 30)
 bullets(s, [
