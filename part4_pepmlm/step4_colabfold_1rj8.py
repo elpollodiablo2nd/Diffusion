@@ -20,19 +20,32 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(REPO, "data")
 OUT = os.path.join(REPO, "out_1rj8")
 VENV_BIN = os.path.join(REPO, ".venv", "bin")
+
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from step4_colabfold import parse_metrics, read_fasta, log_time
 
 
 def main():
+    global OUT
     ap = argparse.ArgumentParser()
     ap.add_argument("--top", type=int, default=15)
+    ap.add_argument("--msa-mode", default="mmseqs2_uniref_env",
+                    choices=["single_sequence", "mmseqs2_uniref", "mmseqs2_uniref_env",
+                             "mmseqs2_uniref_env_envpair"])
+    ap.add_argument("--target-fasta", default=os.path.join(DATA, "EDA_A2_1rj8.fasta"))
+    ap.add_argument("--peptides-csv", default=None, help="default: <out>/peptides.csv")
+    ap.add_argument("--out", default=OUT)
+    ap.add_argument("--num-recycle", type=int, default=3)
     args = ap.parse_args()
+    OUT = args.out
+    peptides_csv = args.peptides_csv or os.path.join(OUT, "peptides.csv")
 
-    target = read_fasta(os.path.join(DATA, "EDA_A2_1rj8.fasta"))
-    df = pd.read_csv(os.path.join(OUT, "peptides.csv")).sort_values("rank")
+    target = read_fasta(args.target_fasta)  # may contain ':' chain separators (multimer)
+    n_rec = len(target.replace(":", ""))
+    df = pd.read_csv(peptides_csv).sort_values("rank")
     top = df.head(args.top)
-    print(f"validating top {len(top)} of {len(df)} ranked peptides, target {len(target)} aa")
+    print(f"validating top {len(top)} of {len(df)} ranked peptides, target {n_rec} aa")
 
     fasta_dir = os.path.join(OUT, "cf_fasta")
     res_dir = os.path.join(OUT, "cf_results")
@@ -49,9 +62,9 @@ def main():
         os.makedirs(outdir, exist_ok=True)
         r = subprocess.run(
             [os.path.join(VENV_BIN, "colabfold_batch"), fasta, outdir,
-             "--model-type", "alphafold2_multimer_v3", "--num-recycle", "3",
+             "--model-type", "alphafold2_multimer_v3", "--num-recycle", str(args.num_recycle),
              "--num-models", "1", "--model-order", "2",
-             "--msa-mode", "single_sequence", "--rank", "multimer"],
+             "--msa-mode", args.msa_mode, "--rank", "multimer"],
             capture_output=True, text=True,
         )
         if r.returncode != 0:
@@ -66,7 +79,7 @@ def main():
         w.writerow(["peptide_id", "sequence", "plddt", "iptm", "interface_pae"])
         for _, row in top.iterrows():
             pid = row["peptide_id"]
-            plddt, iptm, ipae = parse_metrics(os.path.join(res_dir, pid), pid, len(target))
+            plddt, iptm, ipae = parse_metrics(os.path.join(res_dir, pid), pid, n_rec)
             w.writerow([pid, row["sequence"], plddt, iptm, ipae])
             print(f"{pid} {row['sequence']} plddt={plddt} iptm={iptm} ipae={ipae}", flush=True)
     print("wrote out_1rj8/colabfold.csv")

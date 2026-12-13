@@ -5,3 +5,5 @@ step3_ligand_prep: 321.0 s
 step3_docking: 2108.2 s
 step3_lightdock: 0.0 s
 step3_total: 2430.8 s
+step2_generation: 148.8 s
+step2_ppl: 2209.7 s
