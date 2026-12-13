@@ -1,0 +1,16 @@
+{
+  "target": "1RJ8 chain B (EDA-A2)",
+  "box_center": [
+    13.25,
+    7.43,
+    39.25
+  ],
+  "box_size": [
+    26.0,
+    26.0,
+    26.0
+  ],
+  "surface_anchors": 140,
+  "docked_peptides": 60,
+  "note": "apo target: no bound-ligand redock control available"
+}
