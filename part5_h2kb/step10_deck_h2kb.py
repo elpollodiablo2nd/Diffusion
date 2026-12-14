@@ -146,30 +146,92 @@ fig.savefig(os.path.join(FIGH2, "h2_corr_regression.png"), bbox_inches="tight")
 plt.close(fig)
 
 # ================= deck =================
+from pptx.util import Emu
+from pptx.dml.color import RGBColor
+from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
+
+INK = RGBColor(0x1A, 0x20, 0x2C)      # near-black slate
+ACCENT = RGBColor(0xC5, 0x30, 0x30)   # crimson
+SLATE = RGBColor(0x4A, 0x55, 0x68)    # secondary text
+LIGHT = RGBColor(0xF4, 0xF6, 0xF8)    # panel bg
+WHITE = RGBColor(0xFF, 0xFF, 0xFF)
+FONT = "Calibri"
+
 prs = Presentation()
 prs.slide_width = Inches(13.333)
 prs.slide_height = Inches(7.5)
 BLANK = prs.slide_layouts[6]
+PAGE = [0]
 
 
-def title(slide, text, size=30):
-    tb = slide.shapes.add_textbox(Inches(0.5), Inches(0.25), Inches(12.3), Inches(0.9))
+def rect(slide, l, t, w, h, fill, line=None):
+    from pptx.enum.shapes import MSO_SHAPE
+    sh = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(l), Inches(t), Inches(w), Inches(h))
+    sh.fill.solid()
+    sh.fill.fore_color.rgb = fill
+    if line is None:
+        sh.line.fill.background()
+    else:
+        sh.line.color.rgb = line
+        sh.line.width = Pt(0.75)
+    sh.shadow.inherit = False
+    return sh
+
+
+def header(slide, text, size=27):
+    PAGE[0] += 1
+    rect(slide, 0, 0, 13.333, 0.16, ACCENT)
+    tb = slide.shapes.add_textbox(Inches(0.55), Inches(0.34), Inches(12.2), Inches(0.85))
     tf = tb.text_frame
-    tf.text = text
-    r = tf.paragraphs[0].runs[0]
-    r.font.size = Pt(size)
-    r.font.bold = True
+    tf.word_wrap = True
+    p = tf.paragraphs[0]
+    r = p.add_run(); r.text = text
+    r.font.size = Pt(size); r.font.bold = True; r.font.color.rgb = INK; r.font.name = FONT
+    rect(slide, 0.57, 1.18, 2.2, 0.045, ACCENT)
+    # footer
+    rect(slide, 0, 7.14, 13.333, 0.36, LIGHT)
+    ft = slide.shapes.add_textbox(Inches(0.55), Inches(7.16), Inches(9.5), Inches(0.3))
+    fr = ft.text_frame.paragraphs[0].add_run()
+    fr.text = "H-2Kb de novo peptide binders — PepMLM + docking + ColabFold+MSA"
+    fr.font.size = Pt(9); fr.font.color.rgb = SLATE; fr.font.name = FONT
+    pn = slide.shapes.add_textbox(Inches(12.3), Inches(7.16), Inches(0.8), Inches(0.3))
+    pr = pn.text_frame.paragraphs[0].add_run()
+    pr.text = f"{PAGE[0]}"
+    pr.font.size = Pt(9); pr.font.color.rgb = SLATE; pr.font.name = FONT
+    pn.text_frame.paragraphs[0].alignment = PP_ALIGN.RIGHT
 
 
-def bullets(slide, items, left=0.6, top=1.35, width=12.1, height=5.7, size=17):
+def title_slide(text, sub):
+    PAGE[0] += 1
+    s = prs.slides.add_slide(BLANK)
+    rect(s, 0, 0, 13.333, 7.5, INK)
+    rect(s, 0, 4.62, 13.333, 0.06, ACCENT)
+    tb = s.shapes.add_textbox(Inches(0.9), Inches(2.2), Inches(11.5), Inches(2.2))
+    tf = tb.text_frame; tf.word_wrap = True
+    r = tf.paragraphs[0].add_run(); r.text = text
+    r.font.size = Pt(40); r.font.bold = True; r.font.color.rgb = WHITE; r.font.name = FONT
+    st = s.shapes.add_textbox(Inches(0.9), Inches(4.85), Inches(11.5), Inches(1.6))
+    tf = st.text_frame; tf.word_wrap = True
+    r = tf.paragraphs[0].add_run(); r.text = sub
+    r.font.size = Pt(16); r.font.color.rgb = RGBColor(0xC9, 0xD2, 0xE0); r.font.name = FONT
+    pn = s.shapes.add_textbox(Inches(12.3), Inches(7.05), Inches(0.8), Inches(0.3))
+    pr = pn.text_frame.paragraphs[0].add_run(); pr.text = "1"
+    pr.font.size = Pt(9); pr.font.color.rgb = RGBColor(0xC9, 0xD2, 0xE0); pr.font.name = FONT
+    pn.text_frame.paragraphs[0].alignment = PP_ALIGN.RIGHT
+    return s
+
+
+def bullets(slide, items, left=0.6, top=1.45, width=12.1, height=5.5, size=16):
     tb = slide.shapes.add_textbox(Inches(left), Inches(top), Inches(width), Inches(height))
     tf = tb.text_frame
     tf.word_wrap = True
     for i, it in enumerate(items):
         p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
-        p.text = "• " + it
-        p.runs[0].font.size = Pt(size)
-        p.space_after = Pt(8)
+        r = p.add_run(); r.text = "▪  "
+        r.font.size = Pt(size); r.font.color.rgb = ACCENT; r.font.name = FONT; r.font.bold = True
+        r2 = p.add_run(); r2.text = it
+        r2.font.size = Pt(size); r2.font.color.rgb = INK; r2.font.name = FONT
+        p.space_after = Pt(12)
 
 
 def pic(slide, path, left, top, width=None, height=None):
@@ -181,18 +243,18 @@ def pic(slide, path, left, top, width=None, height=None):
     slide.shapes.add_picture(path, Inches(left), Inches(top), **kw)
 
 
+
 # 1 title
-s = prs.slides.add_slide(BLANK)
-title(s, "De novo peptide binders against H-2Kb MHC class I", 34)
-bullets(s, [
-    "PepMLM-650M (target-sequence-conditioned) + docking + ColabFold AF2-multimer+MSA, following the PepMLM paper protocol",
-    "Target: H-2Kb heavy chain, PDB 2OI9 chain A (175 aa); positive control: crystal peptide QLSPFPFDL (chain Q)",
+title_slide(
+    "De novo peptide binders against H-2Kb MHC class I",
+    "PepMLM-650M (target-sequence-conditioned) + docking + ColabFold AF2-multimer+MSA, following the PepMLM paper protocol\n"
+    "Target: H-2Kb heavy chain, PDB 2OI9 chain A (175 aa); positive control: crystal peptide QLSPFPFDL (chain Q)\n"
     "Result: 7/20 in silico hits (33%) vs paper's 38% aggregate — and 0/40 on BHRF1 with the identical pipeline",
-], top=1.7, size=20)
+)
 
 # 2 pipeline
 s = prs.slides.add_slide(BLANK)
-title(s, "Pipeline (paper approach)")
+header(s, "Pipeline (paper approach)")
 pic(s, os.path.join(FIGH2, "h2_pipeline.png"), 0.4, 1.3, width=12.5)
 bullets(s, [
     "300 9-mers generated by top-k=3 sampling, ranked by pseudo-PPL; top 40 docked (Vina scoring, exhaustiveness 16, 9 poses, seed 42)",
@@ -201,22 +263,22 @@ bullets(s, [
 
 # 3 generation + docking
 s = prs.slides.add_slide(BLANK)
-title(s, "Generation and docking (N=300, L=9)")
+header(s, "Generation and docking (N=300, L=9)")
 pic(s, os.path.join(FIGH2, "h2_gen_dock.png"), 0.5, 1.4, width=12.3)
 
 # 4 AF2 results
 s = prs.slides.add_slide(BLANK)
-title(s, "ColabFold+MSA: 7/20 hits, test binder 0.88")
+header(s, "ColabFold+MSA: 7/20 hits, test binder 0.88")
 pic(s, os.path.join(FIGH2, "h2_iptm_top20.png"), 0.7, 1.35, width=11.9)
 
 # 5 comparison
 s = prs.slides.add_slide(BLANK)
-title(s, "Same pipeline on BHRF1 gave 0/40 — target difficulty, not pipeline failure")
+header(s, "Same pipeline on BHRF1 gave 0/40 — target difficulty, not pipeline failure")
 pic(s, os.path.join(FIGH2, "h2_vs_bhrf1.png"), 0.5, 1.4, width=12.3)
 
 # 6 controls
 s = prs.slides.add_slide(BLANK)
-title(s, "Controls", 30)
+header(s, "Controls", 30)
 bullets(s, [
     f"Test binder QLSPFPFDL co-folded under identical settings: ipTM {tb['iptm']:.2f}, iPAE {tb['interface_pae']:.1f} A, pLDDT {tb['plddt']:.1f} (paper reports 0.9) -> validator works",
     f"BHRF1 positive control (BID BH3) under identical settings: ipTM {ctrl_bhrf1['colabfold']['iptm']:.3f} -> HIT; BHRF1 candidates max 0.42 -> 0/20",
@@ -226,29 +288,43 @@ bullets(s, [
 
 # 7 top hits table
 s = prs.slides.add_slide(BLANK)
-title(s, "Top H-2Kb candidates", 28)
+header(s, "Top H-2Kb candidates", 28)
 cols = ["rank", "sequence", "vina", "pLDDT", "ipTM", "iPAE", "hit"]
 top10 = hd_c.sort_values("iptm", ascending=False).head(10)
-tbl = s.shapes.add_table(len(top10) + 1, len(cols), Inches(0.5), Inches(1.4),
-                         Inches(12.3), Inches(5.3)).table
+tbl = s.shapes.add_table(len(top10) + 1, len(cols), Inches(0.5), Inches(1.5),
+                         Inches(12.3), Inches(5.2)).table
+for j, wd in enumerate([1.0, 3.2, 1.6, 1.6, 1.6, 1.6, 1.7]):
+    tbl.columns[j].width = Inches(wd)
 for j, c in enumerate(cols):
     cell = tbl.cell(0, j)
     cell.text = c
-    cell.text_frame.paragraphs[0].runs[0].font.bold = True
-    cell.text_frame.paragraphs[0].runs[0].font.size = Pt(14)
+    cell.fill.solid(); cell.fill.fore_color.rgb = INK
+    para = cell.text_frame.paragraphs[0]
+    if para.runs:
+        para.runs[0].font.bold = True
+        para.runs[0].font.size = Pt(14)
+        para.runs[0].font.color.rgb = WHITE
+        para.runs[0].font.name = FONT
 for i, (_, r) in enumerate(top10.iterrows(), 1):
     vals = [str(i), r["sequence"], f"{r['vina_best']:.1f}", f"{r['plddt']:.1f}",
             f"{r['iptm']:.2f}", f"{r['interface_pae']:.1f}", "HIT" if r["abs_hit"] else ""]
     for j, v in enumerate(vals):
         cell = tbl.cell(i, j)
         cell.text = v
+        cell.fill.solid()
+        cell.fill.fore_color.rgb = LIGHT if i % 2 == 0 else WHITE
         para = cell.text_frame.paragraphs[0]
         if para.runs:
             para.runs[0].font.size = Pt(13)
+            para.runs[0].font.color.rgb = INK
+            para.runs[0].font.name = FONT
+            if j == 6 and v == "HIT":
+                para.runs[0].font.bold = True
+                para.runs[0].font.color.rgb = ACCENT
 
 # 8 full spectrum
 s = prs.slides.add_slide(BLANK)
-title(s, "Full spectrum (60 peptides): 60% hit rate across PPL strata", 28)
+header(s, "Full spectrum (60 peptides): 60% hit rate across PPL strata", 28)
 pic(s, os.path.join(FIGH2, "h2_spectrum.png"), 0.3, 1.35, width=12.7)
 bullets(s, [
     "Strata by one-shot PPL rank of 300: top20 7/20 hits, mid20 12/20, worst20 17/20 — but one-shot PPL is not the paper metric (see next slide)",
@@ -257,7 +333,7 @@ bullets(s, [
 
 # 9 PPL scoring-method comparison
 s = prs.slides.add_slide(BLANK)
-title(s, "PPL must be per-residue masked (paper) — one-shot inverts the signal", 26)
+header(s, "PPL must be per-residue masked (paper) — one-shot inverts the signal", 26)
 pic(s, os.path.join(FIGH2, "h2_ppl_methods.png"), 0.6, 1.4, width=12.1)
 bullets(s, [
     "Paper PPL = pseudo-PPL (Salazar 2019), one residue masked at a time: rho=-0.15 vs ipTM (expected negative; paper reports ~-0.41)",
@@ -266,7 +342,7 @@ bullets(s, [
 
 # 10 correlations & regression
 s = prs.slides.add_slide(BLANK)
-title(s, "Correlations: AF2 metrics vs Vina vs PPL", 28)
+header(s, "Correlations: AF2 metrics vs Vina vs PPL", 28)
 pic(s, os.path.join(FIGH2, "h2_corr_regression.png"), 0.3, 1.35, width=12.7)
 bullets(s, [
     "H-2Kb: Vina-ipTM rho=-0.41, PPL-ipTM rho=-0.35 (better score -> higher ipTM); BHRF1: both ~0 -> nothing predicts AF2 quality on the hard target",
@@ -275,7 +351,7 @@ bullets(s, [
 
 # 11 takeaways
 s = prs.slides.add_slide(BLANK)
-title(s, "Takeaways", 30)
+header(s, "Takeaways", 30)
 bullets(s, [
     "On an easy, in-distribution target (MHC groove, deep training signal, clear anchor motif) the pipeline reproduces the paper: 33% vs 38% aggregate",
     "Hits carry the canonical H-2Kb motif: Pro at position 2 + hydrophobic (F/L/V) C-terminus — interpretable, motif-consistent designs",
