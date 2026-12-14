@@ -1,0 +1,19 @@
+2026-12-13 00:15:25,870 Running colabfold 1.6.3
+2026-12-13 00:15:25,903 WARNING: no GPU detected, will be using CPU
+2026-12-13 00:15:26,101 Found 5 citations for tools or databases
+2026-12-13 00:15:26,101 Query 1/1: H2_0135 (length 184)
+2026-12-13 00:15:28,852 Sleeping for 9s. Reason: PENDING
+2026-12-13 00:15:38,787 Sleeping for 7s. Reason: RUNNING
+2026-12-13 00:15:46,720 Sleeping for 8s. Reason: RUNNING
+2026-12-13 00:15:55,709 Sleeping for 5s. Reason: RUNNING
+2026-12-13 00:16:01,263 Sleeping for 7s. Reason: RUNNING
+2026-12-13 00:16:10,821 Sleeping for 6s. Reason: PENDING
+2026-12-13 00:16:17,358 Sleeping for 7s. Reason: RUNNING
+2026-12-13 00:16:25,304 Sleeping for 10s. Reason: RUNNING
+2026-12-13 00:16:36,974 Setting max_seq=508, max_extra_seq=1542
+2026-12-13 00:18:12,746 alphafold2_multimer_v3_model_2_seed_000 recycle=0 pLDDT=94.1 pTM=0.899 ipTM=0.858
+2026-12-13 00:19:35,136 alphafold2_multimer_v3_model_2_seed_000 recycle=1 pLDDT=94.5 pTM=0.911 ipTM=0.795 tol=0.263
+2026-12-13 00:19:35,137 alphafold2_multimer_v3_model_2_seed_000 took 174.4s (1 recycles)
+2026-12-13 00:19:35,153 reranking models by 'multimer' metric
+2026-12-13 00:19:35,153 rank_001_alphafold2_multimer_v3_model_2_seed_000 pLDDT=94.5 pTM=0.911 ipTM=0.795 ipSAE=0.566 pDockQ2=0.676
+2026-12-13 00:19:35,383 Done

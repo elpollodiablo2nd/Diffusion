@@ -1,0 +1,12 @@
+step2_generation: 207.6 s
+step2_ppl: 200.5 s
+step3_ligand_prep: 360.9 s
+step3_docking: 4199.8 s
+step3_docking_smina_default: 4175.6 s
+step3_redock_control: 1198.1 s
+step3_lightdock: 15.4 s
+step3_total: 5389.0 s
+step4_colabfold: 4527.4 s
+step4_colabfold: 3419.1 s
+step4_colabfold: 2957.1 s
+step4_colabfold_msa_top20: 2957.1 s
