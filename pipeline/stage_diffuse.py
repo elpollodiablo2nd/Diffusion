@@ -34,17 +34,23 @@ def build_contig_string(cfg: dict) -> str:
 
 
 def contig_chain_layout(contig_string: str) -> tuple[list[str], str]:
-    """RFdiffusion assigns diffused segments to chains A,B,... in order and the
-    receptor (target) fragments to the following chain letters.
-
-    Returns (binder_chains, receptor_chain).
-    """
+    """Return (binder_chains, receptor_chain) using contig-order chain assignment."""
     segments = contig_string.strip().strip("[]").split()
-    inpaint = [s for s in segments if not re.match(r"^[A-Za-z]", s)]
-    n_inpaint = len(inpaint)
-    binder_chains = list(CHAIN_ORDER[:n_inpaint])
-    receptor_chain = CHAIN_ORDER[n_inpaint] if n_inpaint < len(CHAIN_ORDER) else "Z"
-    return binder_chains, receptor_chain
+    binder_chains = []
+    receptor_chains = []
+    for index, segment in enumerate(segments):
+        if index >= len(CHAIN_ORDER):
+            raise ValueError("Contig has too many chain segments")
+        chain = CHAIN_ORDER[index]
+        if re.match(r"^[A-Za-z]", segment):
+            receptor_chains.append(chain)
+        else:
+            binder_chains.append(chain)
+    if len(receptor_chains) != 1:
+        raise ValueError("Contig must contain exactly one receptor segment")
+    if not binder_chains:
+        raise ValueError("Contig must contain at least one binder segment")
+    return binder_chains, receptor_chains[0]
 
 
 def build_command(settings, cfg: dict, ctx: dict) -> tuple[list[str], Path]:
@@ -117,6 +123,8 @@ def run(settings, ctx: dict) -> list[Path]:
     logger = ctx["logger"]
     part = "part1_diffusion"
     cfg = settings.require(part)
+    if not ctx["dry_run"] and not settings.target_pdb.exists():
+        raise FileNotFoundError(f"Target PDB not found: {settings.target_pdb}")
     workdir = settings.workdir
     out_dir = settings.stage_dir("1_diffusion")
     out_dir.mkdir(parents=True, exist_ok=True)

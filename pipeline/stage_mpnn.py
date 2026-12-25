@@ -214,6 +214,21 @@ def run(settings, ctx: dict) -> list[dict]:
     return rows
 
 
+def split_mpnn_sequence(seq: str, designed_lengths: list[int]) -> list[str] | None:
+    if "/" in seq:
+        segments = seq.split("/")
+    else:
+        if len(seq) != sum(designed_lengths):
+            return None
+        segments, pos = [], 0
+        for length in designed_lengths:
+            segments.append(seq[pos:pos + length])
+            pos += length
+    if [len(segment) for segment in segments] != designed_lengths:
+        return None
+    return segments
+
+
 def collect_rows(settings, cfg, ctx, copied, binder_chain, fastas_dir, out_folder) -> list[dict]:
     logger = ctx["logger"]
     receptor_chain = ctx.get("receptor_chain")
@@ -239,17 +254,10 @@ def collect_rows(settings, cfg, ctx, copied, binder_chain, fastas_dir, out_folde
             designed_lengths = [chain_lens[c] for c in sorted(designed)]
             for k, sample in enumerate(parse_mpnn_fasta(fasta, num_seq)):
                 seq = sample["seq"]
-                if "/" in seq:
-                    segments = seq.split("/")
-                else:
-                    # MPNN emits only the designed chains, concatenated without separators
-                    segments, pos = [], 0
-                    for length in designed_lengths:
-                        segments.append(seq[pos:pos + length])
-                        pos += length
-                if len(segments) != len(designed) or sum(designed_lengths) != len(seq):
-                    logger.warning("[mpnn] %s sample %d: seq length %d does not match designed lengths %s",
-                                   stem, k, len(seq), designed_lengths)
+                segments = split_mpnn_sequence(seq, designed_lengths)
+                if segments is None:
+                    logger.warning("[mpnn] %s sample %d: sequence does not match designed lengths %s",
+                                   stem, k, designed_lengths)
                     continue
                 chain_seq = dict(zip(sorted(designed), segments))
                 binder_seq = chain_seq.get(binder_chain, "")
