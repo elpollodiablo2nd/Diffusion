@@ -21,7 +21,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from pipeline import metrics  # noqa: E402
-from pipeline.stage_mpnn import resolve_binder_chain  # noqa: E402
+from pipeline.stage_diffuse import contig_chain_layout  # noqa: E402
+from pipeline.stage_mpnn import resolve_binder_chain, split_mpnn_sequence  # noqa: E402
 from pipeline.util import pdb_chain_bfacts  # noqa: E402
 
 
@@ -37,18 +38,30 @@ def _write_pdb(path, chain_bfacts: dict[str, float], nres: int = 3):
 def test_binder_chain_detection():
     with tempfile.TemporaryDirectory() as tmp:
         pdb = Path(tmp) / "complex.pdb"
-        # RFdiffusion marks diffused/binder residues with B-factor 0; here the
-        # binder is chain B even though the contig layout convention says A
         _write_pdb(pdb, {"A": 1.0, "B": 0.0})
         bf = pdb_chain_bfacts(pdb)
         assert bf["B"] == 0.0 and bf["A"] == 1.0
-        ctx = {"binder_chains": ["A"], "receptor_chain": "B"}
+        ctx = {"binder_chains": ["B"], "receptor_chain": "A"}
         assert resolve_binder_chain({"binder_chain": "auto"}, ctx, ["A", "B"], pdb=pdb) == "B"
         # explicit setting wins
         assert resolve_binder_chain({"binder_chain": "A"}, ctx, ["A", "B"], pdb=pdb) == "A"
         # no B-factor signal -> fall back to contig layout / receptor difference
         _write_pdb(pdb, {"A": 1.0, "B": 1.0})
-        assert resolve_binder_chain({"binder_chain": "auto"}, ctx, ["A", "B"], pdb=pdb) == "A"
+        assert resolve_binder_chain({"binder_chain": "auto"}, ctx, ["A", "B"], pdb=pdb) == "B"
+
+
+def test_contig_chain_layout():
+    assert contig_chain_layout("[A1-79/0 50-80]") == (["B"], "A")
+    assert contig_chain_layout("[50-80/0 A1-79]") == (["A"], "B")
+    assert contig_chain_layout("[A1-79/0 20-30/0 40-50]") == (["B", "C"], "A")
+
+
+def test_split_mpnn_sequence():
+    assert split_mpnn_sequence("ABC/DEF", [3, 3]) == ["ABC", "DEF"]
+    assert split_mpnn_sequence("ABCDEF", [3, 3]) == ["ABC", "DEF"]
+    assert split_mpnn_sequence("ABC", [3]) == ["ABC"]
+    assert split_mpnn_sequence("ABC/DE", [3, 3]) is None
+    assert split_mpnn_sequence("ABCDEFG", [3, 3]) is None
 
 
 def run_pipeline(args: list[str]) -> subprocess.CompletedProcess:
@@ -101,6 +114,26 @@ def test_dry_run_command_construction(tmp_workdir=None):
         env = device_env("cpu")
         assert env["CUDA_VISIBLE_DEVICES"] == ""
         assert env["JAX_PLATFORMS"] == "cpu"
+
+
+def test_missing_target_only_fails_real_diffuse():
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        workdir = root / "run"
+        settings_data = json.loads((ROOT / "settings.json").read_text())
+        settings_data["paths"]["target_pdb"] = "missing.pdb"
+        settings_path = root / "settings.json"
+        settings_path.write_text(json.dumps(settings_data))
+        args = [
+            "--settings", str(settings_path),
+            "--device", "cpu", "--smoke", "--stages", "diffuse",
+            "--workdir", str(workdir),
+        ]
+        dry = run_pipeline(args + ["--dry-run"])
+        assert dry.returncode == 0, dry.stdout + dry.stderr
+        real = run_pipeline(args)
+        assert real.returncode != 0
+        assert "Target PDB not found" in real.stdout + real.stderr
 
 
 def test_smoke_mock_end_to_end():
@@ -168,8 +201,14 @@ if __name__ == "__main__":
     print("PASS test_metrics_math")
     test_binder_chain_detection()
     print("PASS test_binder_chain_detection")
+    test_contig_chain_layout()
+    print("PASS test_contig_chain_layout")
+    test_split_mpnn_sequence()
+    print("PASS test_split_mpnn_sequence")
     test_dry_run_command_construction()
     print("PASS test_dry_run_command_construction")
+    test_missing_target_only_fails_real_diffuse()
+    print("PASS test_missing_target_only_fails_real_diffuse")
     test_smoke_mock_end_to_end()
     print("PASS test_smoke_mock_end_to_end")
     test_real_mpnn_cpu()

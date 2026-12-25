@@ -39,7 +39,7 @@ data/example_target.pdb  # example target (2KL8, chain A, 79 residues)
 Workdir layout (per run, e.g. `runs/example/`):
 
 ```
-1_diffusion/outputs/design_*.pdb     # RFdiffusion backbone complexes (binder chain A, target chain B)
+1_diffusion/outputs/design_*.pdb     # RFdiffusion backbone complexes (target chain A, binder chain B)
 2_mpnn/pdbs, parsed.jsonl, chain_id.jsonl, out/seqs/*.fa, designs.tsv
 3_refold/fastas/<design>_s<k>.fasta  # ONE record, chains joined by ':' -> seq1:seq2 (ColabFold multimer input)
 3_refold/colabfold/*_scores_rank_001_*.json, *_unrelaxed_rank_001_*.pdb

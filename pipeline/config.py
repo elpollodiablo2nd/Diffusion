@@ -82,7 +82,4 @@ def load_settings(
         raw["device"] = device
     if workdir is not None:
         raw.setdefault("paths", {})["workdir"] = str(workdir)
-    settings = Settings(raw, root)
-    if not settings.target_pdb.exists():
-        raise FileNotFoundError(f"Target PDB not found: {settings.target_pdb}")
-    return settings
+    return Settings(raw, root)
